@@ -2,29 +2,38 @@
 
 The system every page and component follows. The tokens live in `src/app/globals.css`; this file says what they mean and how to use them.
 
-## Direction
+## Brand
 
-An instrument kept by careful people: calm surfaces cut from one sheet, thin rules instead of shadows, one type family, and colour only where it carries meaning. It should feel like a tool a senior engineer trusts the first time they use it. The product is the picture: every visual on the site is drawn from the real graph.
+**Idea:** Groundmap is the ground you build on, in layers. Every concept rests on the ones beneath it, and the official docs are the bedrock.
+
+**The strata** are the brand's one motif: layers of ground, each resting on the one below. The mark (`brand/logo.tsx`) is two full layers of basalt with a clay block set on top, the next step up; it is also the favicon (drawn on a 16px grid) and the social image. In the product, the strata carry data: a technology's learning order is drawn as layers from the base up (`learn/stage-board.tsx`), with clay only on the stage you are at, and the 404 shows the mark with its top block missing. Never use them as decoration.
+
+The concept you picked is drawn as a strong basalt outline, never a fill, so it never competes with the one ink-filled primary button.
+
+**Wordmark:** "Groundmap" in Newsreader 500, beside the mark.
+
+**Voice:** a careful reference librarian. Plain words, short sentences, every claim checkable, nothing invented.
 
 Built on shadcn/ui over Base UI (accessible primitives copied into `src/components/ui`), cmdk for search and Sonner for toasts.
 
 ## Colour
 
-Three meanings, never swapped:
+Warm stone paper and basalt ink, with three meanings that never swap:
 
 | Meaning | Token | Used for |
 | --- | --- | --- |
-| **You**: what you still need, your next step | `learn`, `learn-ink` (text), `learn-soft` (fill) | "To learn" state, "Start here", the next step |
-| **Known** | `known`, `known-ink`, `known-soft` | Concepts you can explain or have used |
-| **The system**: the concept you picked, selection, focus | `target`, `on-target`, `target-soft` | The chosen concept, selected rows and nodes, focus rings, links inside docs |
+| **You**: what you still need, your next step | `learn` (clay), `learn-ink` (text), `learn-soft` (fill) | "To learn" state, "Start here", the next step, focus rings, concept links in docs |
+| **Known** | `known` (moss), `known-ink`, `known-soft` | Concepts you can explain or have used |
+| **The concept you picked** | `target` (basalt, the ink itself), `target-soft` | The chosen concept as an outline, selected rows and nodes |
 
-Neutrals: `paper` (ground), `paper-2` (panels, bands, canvases), `paper-3` (hover and pressed fills, inline code), `ink`, `ink-2`, `ink-3` (three text levels), `rule`, `rule-2` (dividers and control borders). The primary action is ink-filled: near-black in light mode, near-white in dark. `bad` is for errors only.
+Neutrals: `paper` (ground), `paper-2` (panels, bands, canvases), `paper-3` (hover and pressed fills, inline code), `ink`, `ink-2`, `ink-3` (three text levels), `rule`, `rule-2` (dividers and control borders). The primary action is ink-filled: basalt in light mode, warm white in dark. `bad` is for errors only.
 
-Light and dark are designed separately on one hue (250). Dark elevation is lightness, never a shadow.
+Light and dark are designed separately on the same warm hues. Dark elevation is lightness, never a shadow.
 
 ## Type
 
-- **Host Grotesk** for everything people read. Headings at 500, tight tracking; body at 400, 16px, line height 1.6.
+- **Newsreader** (optical size) for page and section heads (`h1`, `h2`, `text-display`) and the wordmark: the voice of a trusted reference. Weight 500, light negative tracking.
+- **Host Grotesk** for the interface and everything people read: body at 400, 16px, line height 1.6; `h3` and below.
 - **Atkinson Hyperlegible Mono** only for what the system wrote: URLs, ids, keyboard keys, figures in tables. Never a label, a heading or a button.
 
 | Step | Size | Use |

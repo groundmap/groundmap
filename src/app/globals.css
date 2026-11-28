@@ -1,39 +1,40 @@
-/* Hallmark · shape: product site (landing, docs directory) and app screens (concept, reader, map) · genre: modern-minimal · theme: Console (deal 2/3, seed open-directory-official-documentation-9e59·75c34a51·2026-11-28·r0) · redesign: full
- * hero: Stage, the headline beside a live search over every doc set and concept · nav: dense balanced bar with a visible search field · footer: wordmark and licence over two link columns · imagery: the product (paths drawn from the real graph) · signature: the live search on the first screen, then the cited learning order · console: graphite (dark) and paper (light), ink primary
- * axes: light+dark/grotesk-sans/chromatic-amber · posture: restrained · modes: light+dark · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E5 S4 R4 V4 · weakest: H, the hero could read as a template two-column; the right side is the real path panel, built from the graph, not a mock-up */
-/* Hallmark · amber means you (what to learn, your next step); blue means the system (the concept you picked, selection, focus); green means known */
+/* Hallmark · shape: product site (landing, docs directory) and app screens (concept, reader, map) · genre: modern-minimal · theme: custom · idea: "Groundmap is the ground you build on, in layers: every concept rests on the ones beneath it" · vibe: "a trusted reference, warm stone, set in strata" · redesign: full
+ * paper: pale stone (light) and warm graphite (dark) · ink: basalt · accent: clay 38, you and your next step · faces: Newsreader (display, optical size) over Host Grotesk, Atkinson Hyperlegible Mono for URLs and ids
+ * hero: the headline in Newsreader beside a live search over every doc set and concept · nav: dense bar, strata mark and serif wordmark, visible search · footer: wordmark and licence over two link columns · imagery: the product (paths and stages drawn from the real graph) · signature: the strata, the mark (two layers of ground and a clay block on top) and every technology's learning order drawn as layers from the base up
+ * axes: light/roman-serif/chromatic-clay · posture: restrained · modes: light+dark · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E5 S5 R4 V5 · weakest: H, a two-column hero is familiar; the right side is the working search, and the serif and strata carry the brand rather than ornament */
+/* Hallmark · clay means you (what to learn, your next step, focus); moss means known; basalt marks the concept you picked */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* ---------- Tokens, light (Console "paper", cooled to the anchor hue 250) ---------- */
+/* ---------- Tokens, light: warm stone paper, basalt ink, clay and moss ---------- */
 :root {
   color-scheme: light;
-  --paper: oklch(99.2% 0.002 250);
-  --paper-2: oklch(97.4% 0.004 250);
-  --paper-3: oklch(95.2% 0.006 250);
-  --ink: oklch(20.5% 0.014 250);
-  --ink-2: oklch(37% 0.014 250);
-  --ink-3: oklch(49% 0.013 250);
-  --rule: oklch(91.6% 0.006 250);
-  --rule-2: oklch(84.5% 0.008 250);
-  --primary-hover: oklch(31% 0.014 250);
+  --paper: oklch(98.4% 0.003 75);
+  --paper-2: oklch(96.5% 0.004 75);
+  --paper-3: oklch(94.1% 0.006 72);
+  --ink: oklch(21% 0.014 55);
+  --ink-2: oklch(37% 0.014 55);
+  --ink-3: oklch(48.5% 0.013 60);
+  --rule: oklch(90.4% 0.006 72);
+  --rule-2: oklch(83% 0.008 70);
+  --primary-hover: oklch(31% 0.014 55);
 
-  --learn: oklch(66% 0.15 68);
-  --learn-ink: oklch(47% 0.12 60);
-  --learn-soft: oklch(96.6% 0.035 82);
-  --known: oklch(57% 0.13 152);
-  --known-ink: oklch(43% 0.11 152);
-  --known-soft: oklch(96.3% 0.035 152);
-  --target: oklch(52% 0.16 255);
-  --on-target: oklch(98.8% 0.006 255);
-  --target-soft: oklch(95.8% 0.028 255);
-  --bad: oklch(53% 0.19 27);
+  --learn: oklch(56% 0.14 38);
+  --learn-ink: oklch(47% 0.13 36);
+  --learn-soft: oklch(95.8% 0.028 50);
+  --known: oklch(52% 0.1 145);
+  --known-ink: oklch(41% 0.09 145);
+  --known-soft: oklch(95.6% 0.03 140);
+  --target: oklch(21% 0.014 55);
+  --on-target: oklch(98.4% 0.003 75);
+  --target-soft: oklch(93.2% 0.008 70);
+  --bad: oklch(50% 0.19 25);
 
-  --shadow-pop: 0 12px 32px -12px oklch(20.5% 0.014 250 / 0.22), 0 0 0 1px oklch(20.5% 0.014 250 / 0.06);
+  --shadow-pop: 0 12px 32px -12px oklch(21% 0.014 55 / 0.22), 0 0 0 1px oklch(21% 0.014 55 / 0.06);
 
   /* shadcn/ui contract, mapped onto the tokens */
   --background: var(--paper);
@@ -53,7 +54,7 @@
   --destructive: var(--bad);
   --border: var(--rule);
   --input: var(--rule-2);
-  --ring: var(--target);
+  --ring: var(--learn);
   --radius: 0.625rem;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -61,29 +62,29 @@
   --dur-short: 220ms;
 }
 
-/* ---------- Tokens, dark (Console "graphite"): elevation is lightness, never a shadow ---------- */
+/* ---------- Tokens, dark: warm graphite; elevation is lightness, never a shadow ---------- */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: oklch(17% 0.008 250);
-  --paper-2: oklch(20.5% 0.009 250);
-  --paper-3: oklch(24.5% 0.01 250);
-  --ink: oklch(95% 0.005 250);
-  --ink-2: oklch(83% 0.008 250);
-  --ink-3: oklch(70% 0.01 250);
-  --rule: oklch(29.5% 0.01 250);
-  --rule-2: oklch(40% 0.012 250);
-  --primary-hover: oklch(86% 0.006 250);
+  --paper: oklch(17.5% 0.008 60);
+  --paper-2: oklch(21% 0.009 60);
+  --paper-3: oklch(25% 0.01 60);
+  --ink: oklch(94.5% 0.008 80);
+  --ink-2: oklch(83% 0.01 75);
+  --ink-3: oklch(70% 0.012 70);
+  --rule: oklch(30% 0.01 60);
+  --rule-2: oklch(40% 0.012 60);
+  --primary-hover: oklch(86% 0.008 80);
 
-  --learn: oklch(80% 0.14 78);
-  --learn-ink: oklch(84% 0.12 80);
-  --learn-soft: oklch(27% 0.05 78);
-  --known: oklch(74% 0.14 152);
-  --known-ink: oklch(81% 0.12 152);
-  --known-soft: oklch(25.5% 0.04 152);
-  --target: oklch(75% 0.12 250);
-  --on-target: oklch(17% 0.03 250);
-  --target-soft: oklch(27.5% 0.05 250);
-  --bad: oklch(71% 0.16 25);
+  --learn: oklch(72% 0.13 42);
+  --learn-ink: oklch(78% 0.11 45);
+  --learn-soft: oklch(28% 0.05 40);
+  --known: oklch(72% 0.11 145);
+  --known-ink: oklch(80% 0.1 145);
+  --known-soft: oklch(26% 0.04 145);
+  --target: oklch(94.5% 0.008 80);
+  --on-target: oklch(17.5% 0.008 60);
+  --target-soft: oklch(28.5% 0.012 65);
+  --bad: oklch(70% 0.15 25);
 
   --shadow-pop: 0 0 0 1px var(--rule-2);
 }
@@ -91,7 +92,8 @@
 @theme inline {
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
-  --font-heading: var(--font-sans);
+  --font-display: var(--font-display);
+  --font-heading: var(--font-display);
 
   --color-paper: var(--paper);
   --color-paper-2: var(--paper-2);
@@ -140,13 +142,13 @@
   /* Type: Host Grotesk throughout, 500 for heads, tight at size. Fluid only for the page-level heads. */
   --text-display: clamp(2.5rem, 1.55rem + 3.1vw, 4.25rem);
   --text-display--line-height: 1.02;
-  --text-display--letter-spacing: -0.032em;
+  --text-display--letter-spacing: -0.022em;
   --text-h1: clamp(1.875rem, 1.45rem + 1.35vw, 2.625rem);
   --text-h1--line-height: 1.08;
-  --text-h1--letter-spacing: -0.026em;
+  --text-h1--letter-spacing: -0.018em;
   --text-h2: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
   --text-h2--line-height: 1.15;
-  --text-h2--letter-spacing: -0.02em;
+  --text-h2--letter-spacing: -0.012em;
   --text-h3: 1.1875rem;
   --text-h3--line-height: 1.3;
   --text-h3--letter-spacing: -0.012em;
@@ -200,6 +202,8 @@
     overflow-wrap: break-word;
     min-width: 0;
   }
+  /* Page and section heads in the serif; h3 and below stay in the interface face. */
+  h1, h2, .text-display { font-family: var(--font-display); font-optical-sizing: auto; font-weight: 500; }
   p { text-wrap: pretty; }
   a { text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
   code, kbd, samp { font-family: var(--font-mono); }
@@ -260,8 +264,8 @@
 .doc-prose h3 { font-size: 1.375rem; } .doc-prose h4 { font-size: 1.1875rem; } .doc-prose h5 { font-size: 1.0625rem; }
 .doc-prose a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 0.2em; }
 .doc-prose a:hover { text-decoration-color: var(--target); }
-.doc-prose a[data-concept] { color: var(--target); text-decoration-color: color-mix(in oklab, var(--target) 40%, transparent); }
-.doc-prose a[data-concept]:hover { text-decoration-color: var(--target); }
+.doc-prose a[data-concept] { color: var(--learn-ink); text-decoration-color: color-mix(in oklab, var(--learn) 45%, transparent); }
+.doc-prose a[data-concept]:hover { text-decoration-color: var(--learn); }
 .doc-prose code { font-family: var(--font-mono); font-size: 0.875em; background: var(--paper-3); border-radius: 4px; padding: 0.1em 0.35em; }
 .doc-prose pre { font-family: var(--font-mono); font-size: 0.875rem; line-height: 1.65; background: var(--paper-2); border: 1px solid var(--rule); border-radius: 10px; padding: 1rem 1.125rem; overflow-x: auto; tab-size: 4; }
 .doc-prose pre code { background: none; padding: 0; font-size: inherit; }

@@ -20,7 +20,7 @@ type ConceptFlowNode = FlowNode<ConceptData, 'concept'>;
 const STATE_STYLE: Record<PathStep['state'], string> = {
   known: 'border-known/50 bg-known-soft text-ink',
   missing: 'border-rule-2 bg-paper text-ink',
-  target: 'border-target bg-target text-on-target',
+  target: 'border-2 border-target bg-paper text-ink font-semibold',
 };
 
 const ConceptNode = memo(function ConceptNode({ data }: NodeProps<ConceptFlowNode>) {
@@ -35,7 +35,7 @@ const ConceptNode = memo(function ConceptNode({ data }: NodeProps<ConceptFlowNod
       )}
       style={{ width: NODE_W, height: NODE_H }}
     >
-      <StateGlyph state={data.state} className={data.state === 'target' ? '[&_*]:stroke-on-target [&_circle:last-child]:fill-on-target' : undefined} />
+      <StateGlyph state={data.state} />
       <span className="truncate">{data.label}</span>
       {data.start && <span className="ml-auto shrink-0 text-[0.8125rem] font-medium text-learn-ink">Start here</span>}
       <Handle type="target" position={Position.Left} isConnectable={false} className="!pointer-events-none !opacity-0" />

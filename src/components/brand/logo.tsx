@@ -1,23 +1,32 @@
 import { cn } from '@/lib/utils';
 
-/** The Groundmap mark: three steps joined in order, ending on the concept you came for. */
-export function Mark({ className }: { className?: string }) {
+/**
+ * The strata: two full layers of ground, and one block set on top of them, the next step up.
+ * The ground is ink; the new block is clay (what you are working towards). `missing` draws the block
+ * as a dashed outline: a layer not there yet.
+ */
+export function Strata({ missing = false, className }: { missing?: boolean; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={cn('size-6 shrink-0', className)}>
-      <rect x="0.5" y="0.5" width="23" height="23" rx="6" className="fill-ink" />
-      <path d="M6.5 17.5 12 12l5.5-5.5" fill="none" strokeWidth="1.6" strokeLinecap="round" className="stroke-paper/45" />
-      <circle cx="6.5" cy="17.5" r="2" className="fill-paper" />
-      <circle cx="12" cy="12" r="2" className="fill-paper" />
-      <circle cx="17.5" cy="6.5" r="2.6" className="fill-target" />
+    <svg viewBox="0 0 24 18" aria-hidden="true" className={cn('shrink-0', className)}>
+      <rect x="0" y="14" width="24" height="4" rx="1.25" className="fill-ink" />
+      <rect x="0" y="8" width="24" height="4" rx="1.25" className="fill-ink" />
+      {missing
+        ? <rect x="12.6" y="2.6" width="10.8" height="2.8" rx="0.9" fill="none" strokeWidth="1.2" strokeDasharray="2 1.6" className="stroke-learn" />
+        : <rect x="12" y="2" width="12" height="4" rx="1.25" className="fill-learn" />}
     </svg>
   );
 }
 
+/** The Groundmap mark. */
+export function Mark({ className }: { className?: string }) {
+  return <Strata className={cn('w-6', className)} />;
+}
+
 export function Logo({ className }: { className?: string }) {
   return (
-    <span className={cn('inline-flex items-center gap-2', className)}>
+    <span className={cn('inline-flex items-center gap-2.5', className)}>
       <Mark />
-      <span className="text-[1.0625rem] leading-none font-semibold tracking-[-0.02em] text-ink">Groundmap</span>
+      <span className="font-display text-[1.3125rem] leading-none font-medium tracking-[-0.015em] text-ink">Groundmap</span>
     </span>
   );
 }

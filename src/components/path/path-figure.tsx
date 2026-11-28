@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 const BOX: Record<NodeState, string> = {
   known: 'fill-known-soft stroke-known/60',
   missing: 'fill-paper stroke-rule-2',
-  target: 'fill-target stroke-target',
+  target: 'fill-paper stroke-target',
 };
 const V_COL_GAP = 20;
 const V_ROW_GAP = 48;
@@ -58,13 +58,13 @@ export function PathFigure({
         const max = isStart ? 14 : 24;
         return (
           <g key={s.id} transform={`translate(${p.x} ${p.y})`}>
-            <rect width={NODE_W} height={NODE_H} rx="8" strokeWidth={isStart ? 1.5 : 1} className={isStart ? 'fill-learn-soft stroke-learn' : BOX[s.state]} />
+            <rect width={NODE_W} height={NODE_H} rx="8" strokeWidth={isStart ? 1.5 : s.state === 'target' ? 2 : 1} className={isStart ? 'fill-learn-soft stroke-learn' : BOX[s.state]} />
             <g transform={`translate(22 ${NODE_H / 2})`}>
               {s.state === 'known' && <><circle r="7" className="fill-known" /><path d="M-3.2 .2l2.1 2.2 4.3-4.6" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="stroke-paper" /></>}
               {s.state === 'missing' && <circle r="6.1" fill="none" strokeWidth="1.8" className="stroke-learn" />}
-              {s.state === 'target' && <><circle r="6.1" fill="none" strokeWidth="1.8" className="stroke-on-target" /><circle r="2.6" className="fill-on-target" /></>}
+              {s.state === 'target' && <><circle r="6.1" fill="none" strokeWidth="1.8" className="stroke-target" /><circle r="2.6" className="fill-target" /></>}
             </g>
-            <text x="40" y={NODE_H / 2} dominantBaseline="central" className={cn('font-sans text-[15px] font-medium', s.state === 'target' ? 'fill-on-target' : 'fill-ink')}>
+            <text x="40" y={NODE_H / 2} dominantBaseline="central" className={cn('font-sans text-[15px] font-medium', s.state === 'target' ? 'fill-ink font-semibold' : 'fill-ink')}>
               {label.length > max ? `${label.slice(0, max - 1)}…` : label}
             </text>
             {isStart && (

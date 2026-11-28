@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from 'next';
-import { Atkinson_Hyperlegible_Mono, Host_Grotesk } from 'next/font/google';
+import { Atkinson_Hyperlegible_Mono, Host_Grotesk, Newsreader } from 'next/font/google';
 import { Providers } from '@/components/providers';
 import { cn } from '@/lib/utils';
 import './globals.css';
 
+const display = Newsreader({ subsets: ['latin'], axes: ['opsz'], variable: '--font-display', display: 'swap' });
 const sans = Host_Grotesk({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
 const mono = Atkinson_Hyperlegible_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-mono', display: 'swap' });
 
@@ -16,14 +17,14 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fcfcfd' },
-    { media: '(prefers-color-scheme: dark)', color: '#121417' },
+    { media: '(prefers-color-scheme: light)', color: '#f9f8f6' },
+    { media: '(prefers-color-scheme: dark)', color: '#16130f' },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={cn(sans.variable, mono.variable)}>
+    <html lang="en" suppressHydrationWarning className={cn(display.variable, sans.variable, mono.variable)}>
       <body className="min-h-dvh">
         <a
           href="#main"

@@ -3,15 +3,15 @@ import { concepts, graph, nameOf, node, techOf } from '@/lib/data';
 
 // The social card for a concept: its real path, basics first, the concept last.
 // ImageResponse renders outside the page's CSS, so the light-mode tokens are restated here as hex.
-const PAPER = '#fcfcfd';
-const PANEL = '#f4f5f7';
-const INK = '#1b1f25';
-const INK_3 = '#5e6570';
-const RULE = '#dfe2e6';
-const LEARN = '#c9852a';
-const LEARN_SOFT = '#fdf4e3';
-const TARGET = '#2d68cf';
-const ON_TARGET = '#fbfcff';
+const PAPER = '#f9f8f6';
+const PANEL = '#f5f1ec';
+const INK = '#211a14';
+const INK_3 = '#6b6159';
+const RULE = '#e2dbd2';
+const LEARN = '#b5532f';
+const LEARN_SOFT = '#fbede6';
+const TARGET = INK;
+const ON_TARGET = PAPER;
 
 export const alt = 'What to learn before a programming concept, on Groundmap';
 export const size = { width: 1200, height: 630 };
@@ -33,12 +33,10 @@ export default async function Image({ params }: { params: Promise<{ tech: string
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: 72, background: PAPER, color: INK, fontFamily: 'sans-serif' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 30, fontWeight: 600, letterSpacing: -0.5 }}>
-          <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="0.5" y="0.5" width="23" height="23" rx="6" fill={INK} />
-            <path d="M6.5 17.5 12 12l5.5-5.5" fill="none" stroke={PAPER} strokeOpacity="0.45" strokeWidth="1.6" strokeLinecap="round" />
-            <circle cx="6.5" cy="17.5" r="2" fill={PAPER} />
-            <circle cx="12" cy="12" r="2" fill={PAPER} />
-            <circle cx="17.5" cy="6.5" r="2.6" fill="#6f9cf0" />
+          <svg width="44" height="33" viewBox="0 0 24 18" aria-hidden="true">
+            <rect x="0" y="14" width="24" height="4" rx="1.25" fill={INK} />
+            <rect x="0" y="8" width="24" height="4" rx="1.25" fill={INK} />
+            <rect x="12" y="2" width="12" height="4" rx="1.25" fill={LEARN} />
           </svg>
           Groundmap
         </div>
