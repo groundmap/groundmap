@@ -30,6 +30,9 @@ jobs:
   evidence:
     name: Evidence still matches the official docs
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -38,3 +41,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check:evidence
+      - name: Open an issue when the weekly check finds moved docs
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Official docs changed: some evidence no longer matches"
+          body="The weekly evidence check failed: an official page moved, or a quoted sentence changed. The log lists each link and quote: $RUN
+
+          Fix each one in data/ by updating the URL or the quote, or by flagging the link if the docs no longer support it."
+          n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number -q '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "Still failing: $RUN"
+          else gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body" --label graph --label "help wanted"; fi

@@ -1,0 +1,22 @@
+# Labels a pull request by the files it touches. The labels group the release notes (.github/release.yml).
+graph:
+  - changed-files:
+      - any-glob-to-any-file: ['data/**', 'sources/**']
+catalog:
+  - changed-files:
+      - any-glob-to-any-file: ['catalog/**']
+app:
+  - changed-files:
+      - any-glob-to-any-file: ['src/**', 'public/**', 'next.config.ts', 'postcss.config.mjs']
+design:
+  - changed-files:
+      - any-glob-to-any-file: ['src/app/globals.css', 'src/components/ui/**', 'src/components/brand/**', 'docs/DESIGN.md']
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: ['**/*.md', 'docs/**']
+ci:
+  - changed-files:
+      - any-glob-to-any-file: ['.github/**', 'scripts/**', 'vercel.json', '.vercelignore', '.devcontainer/**']
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file: ['package.json', 'package-lock.json']
