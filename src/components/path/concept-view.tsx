@@ -16,7 +16,7 @@ import { Calibration } from '@/components/learn/calibration';
 import { changeLevel, openDoc, toggleKnownWithUndo } from '@/components/learn/actions';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { checkQuestion } from '@/components/learn/return-prompt';
-import { edgesTo, goalHref, goalsOf, graph, hrefOf, nameOf, node, shortUrl, skillsOf } from '@/lib/data';
+import { edgesTo, goalHref, goalsOf, graph, hrefOf, nameOf, node, readable, readHref, shortUrl, skillsOf } from '@/lib/data';
 import { path } from '@/lib/graph';
 import { decodeKnown, encodeKnown, KNOWN_AT, type Level } from '@/lib/learn';
 import { closureOf, recordVisit, useKnown, useLevels } from '@/lib/known';
@@ -160,7 +160,7 @@ export function ConceptView({ target }: { target: string }) {
           {/* The page's one primary action: the next step, never the doc you are not ready for. */}
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
             {next?.doc && (
-              <Button size="lg" onClick={() => openDoc(next.id, next.doc!)}>
+              <Button size="lg" onClick={() => (readable(next.id) ? router.push(readHref(next.id, target)) : openDoc(next.id, next.doc!))}>
                 {nextLevel === 1 ? `Back to ${next.name}` : `Start with ${next.name}`}
                 <ArrowUpRight aria-hidden="true" />
               </Button>
@@ -177,7 +177,7 @@ export function ConceptView({ target }: { target: string }) {
                 <ArrowUpRight aria-hidden="true" />
               </Button>
             )}
-            {next?.doc && nextLevel !== 1 && <span className="text-sm text-ink-3">Opens {shortUrl(next.doc)}. Come back and say how it went.</span>}
+            {next?.doc && nextLevel !== 1 && <span className="text-sm text-ink-3">{readable(next.id) ? 'Opens the official section in the reader, with what comes before it.' : `Opens ${shortUrl(next.doc)}. Come back and say how it went.`}</span>}
             {next && nextLevel === 1 && checkQuestion(next.id) && (
               <span className="max-w-[60ch] text-sm text-ink-2"><span className="font-semibold">Check yourself. </span>{checkQuestion(next.id)}</span>
             )}

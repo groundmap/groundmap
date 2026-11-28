@@ -208,3 +208,21 @@
 .react-flow__controls { box-shadow: none; border: 1px solid var(--rule); border-radius: 8px; overflow: clip; }
 .react-flow__controls-button:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 .react-flow__minimap { border: 1px solid var(--rule); border-radius: 8px; overflow: clip; }
+
+/* ---------- Reader: official doc sections, one calm reading layout for every technology ---------- */
+.doc-prose { font-size: 1.0625rem; line-height: 1.7; color: var(--ink); max-width: 68ch; }
+.doc-prose > * + * { margin-top: 1em; }
+.doc-prose h3, .doc-prose h4, .doc-prose h5 { font-family: var(--font-display); font-weight: 650; line-height: 1.15; margin-top: 1.6em; }
+.doc-prose h3 { font-size: 1.5rem; } .doc-prose h4 { font-size: 1.25rem; } .doc-prose h5 { font-size: 1.0625rem; }
+.doc-prose a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 0.18em; }
+.doc-prose a:hover { text-decoration-color: var(--signal); }
+.doc-prose a[data-concept] { text-decoration-style: dotted; text-decoration-color: var(--contour-strong); text-decoration-thickness: 1.5px; }
+.doc-prose a[data-concept]:hover { text-decoration-color: var(--signal); }
+.doc-prose code { font-family: var(--font-mono); font-size: 0.875em; background: var(--paper-2); border: 1px solid var(--rule); border-radius: 4px; padding: 0.05em 0.3em; }
+.doc-prose pre { font-family: var(--font-mono); font-size: 0.875rem; line-height: 1.6; background: var(--paper-2); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.125rem; overflow-x: auto; tab-size: 4; }
+.doc-prose pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+.doc-prose ul, .doc-prose ol { padding-left: 1.4em; } .doc-prose ul { list-style: disc; } .doc-prose ol { list-style: decimal; }
+.doc-prose li + li { margin-top: 0.35em; }
+.doc-prose blockquote { border: 1px solid var(--rule); background: var(--paper-2); border-radius: 8px; padding: 0.75rem 1rem; color: var(--ink-2); }
+.doc-prose table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.doc-prose th, .doc-prose td { border-bottom: 1px solid var(--rule); padding: 0.4rem 0.6rem 0.4rem 0; text-align: left; vertical-align: top; }

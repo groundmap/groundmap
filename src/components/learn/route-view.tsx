@@ -2,11 +2,12 @@
 // The Route: the same path as the Map, as an ordered climb you can work through.
 // Each step says why the next concept needs it, links its doc, and records how well you know it.
 import { motion } from 'motion/react';
-import { ArrowUpRight } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowUpRight, BookOpen } from 'lucide-react';
 import { LevelPicker } from '@/components/learn/level-picker';
 import { changeLevel, openDoc } from '@/components/learn/actions';
 import { StateGlyph } from '@/components/path/state-glyph';
-import { graph, nameOf, node, shortUrl } from '@/lib/data';
+import { graph, nameOf, node, readable, readHref, shortUrl } from '@/lib/data';
 import type { PathStep } from '@/lib/graph';
 import type { Level, Levels } from '@/lib/learn';
 import { cn } from '@/lib/utils';
@@ -67,7 +68,12 @@ export function RouteView({
               </div>
             </div>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pl-10">
-              {n.doc ? (
+              {readable(s.id) ? (
+                <Link href={readHref(s.id, target)} className="inline-flex min-h-10 items-center gap-1.5 rounded-md text-[0.9375rem] font-medium text-ink underline decoration-rule-2 underline-offset-4 hover:decoration-signal">
+                  Read it here
+                  <BookOpen className="size-4" aria-hidden="true" />
+                </Link>
+              ) : n.doc ? (
                 <a
                   href={n.doc}
                   target="_blank"

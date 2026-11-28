@@ -2,13 +2,13 @@
 // The panel explains one step: what it is, why this path needs it, the doc, how well you know it,
 // and the evidence for every prerequisite, opening the doc on the exact sentence.
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { ArrowUpRight, BookOpen } from 'lucide-react';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { LevelPicker } from '@/components/learn/level-picker';
 import { changeLevel, openDoc } from '@/components/learn/actions';
 import { StateGlyph } from '@/components/path/state-glyph';
 import { REPO } from '@/components/site-header';
-import { edgesFrom, edgesTo, graph, hrefOf, implementationsOf, nameOf, node, shortUrl, skillHref, techHref, techOf, versionLabel } from '@/lib/data';
+import { edgesFrom, edgesTo, graph, hrefOf, implementationsOf, nameOf, node, readable, readHref, shortUrl, skillHref, techHref, techOf, versionLabel } from '@/lib/data';
 import type { Edge, PathStep } from '@/lib/graph';
 import { textFragmentUrl, type Level, type Levels } from '@/lib/learn';
 import { cn } from '@/lib/utils';
@@ -73,11 +73,23 @@ export function ConceptPanel({ id, target, steps, levels, knownAll, onSelect, re
       <div className="grid gap-3">
         {n.doc && (
           <>
-            <Button variant="outline" size="lg" onClick={() => openDoc(id, n.doc!)} className="justify-between">
-              Read the official doc
-              <ArrowUpRight aria-hidden="true" />
-            </Button>
-            <p className="-mt-1 truncate font-mono text-xs text-ink-3">{shortUrl(n.doc)}</p>
+            {readable(id) ? (
+              <Link href={readHref(id, target)} className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'justify-between')}>
+                Read it here, with what comes first
+                <BookOpen aria-hidden="true" />
+              </Link>
+            ) : (
+              <Button variant="outline" size="lg" onClick={() => openDoc(id, n.doc!)} className="justify-between">
+                Read the official doc
+                <ArrowUpRight aria-hidden="true" />
+              </Button>
+            )}
+            <p className="-mt-1 flex flex-wrap items-center gap-x-2 text-xs text-ink-3">
+              <span className="truncate font-mono">{shortUrl(n.doc)}</span>
+              {readable(id) && (
+                <button type="button" onClick={() => openDoc(id, n.doc!)} className="font-medium text-ink underline decoration-rule-2 underline-offset-4 hover:decoration-signal">Open the original</button>
+              )}
+            </p>
           </>
         )}
         <div className="grid gap-2">

@@ -40,6 +40,7 @@ npm run dev        # http://localhost:3000
 | `npm test` | Unit tests for the graph logic and layout |
 | `npm run check` | Validates `data/` (schema, no cycles, evidence present) and type-checks |
 | `npm run check:evidence` | Fetches every official doc page and confirms each anchor and quote still exists |
+| `npm run ingest` | Pulls each concept's official section into the reader (`public/content/`), sanitized and attributed, for sources whose license allows it (`reader:` in `sources/*.yaml`) |
 | `npm run build` | Production build: every page, including one per concept, is generated statically |
 
 ## How it works

@@ -76,3 +76,7 @@ export function implementationsOf(skillId: string): { tech: GraphNode; concepts:
 /** "Go", "Go and Python", "Go, Python and Rust". */
 export const listOf = (names: string[]) => new Intl.ListFormat('en', { style: 'long', type: 'conjunction' }).format(names);
 export const surveyedTechs = () => listOf(technologies.filter(t => conceptsOf(t.id).length).map(t => t.name));
+
+/** True when the concept's official section is available in Groundmap's reader. */
+export const readable = (id: string) => !!(byId.get(id) as (GraphNode & { readable?: boolean }) | undefined)?.readable;
+export const readHref = (id: string, forTarget?: string) => `/read/${id}${forTarget && forTarget !== id ? `?for=${encodeURIComponent(forTarget)}` : ''}`;

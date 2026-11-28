@@ -1,6 +1,6 @@
 // Loads data/**/*.yaml, validates the graph, and writes the published graph with its closure table.
 // Usage: npm run graph   (validate, then write src/generated/graph.json)
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parse } from 'yaml';
@@ -26,5 +26,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const verified = g.edges.filter(e => e.status === 'verified').length;
   console.log(`✓ ${g.nodes.length} nodes, ${g.edges.length} edges (${verified} verified), no cycles`);
   mkdirSync('src/generated', { recursive: true });
+  // A concept is readable in Groundmap's reader when its official section was ingested (npm run ingest).
+  for (const n of g.nodes) if (existsSync(join('public', 'content', `${n.id}.json`))) (n as typeof n & { readable?: boolean }).readable = true;
   writeFileSync('src/generated/graph.json', JSON.stringify(g));
 }

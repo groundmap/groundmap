@@ -18,3 +18,13 @@ crawl:
   respect_robots_txt: true
   schedule: monthly          # language specs and core docs change slowly
   changelog: https://go.dev/doc/devel/release
+reader:
+  # full: sections are rendered in Groundmap's reader with attribution. excerpt: summary and quote only, link out.
+  mode: full
+  attribution:
+    - host: go.dev
+      license: "CC BY 4.0"
+      holder: The Go Authors
+    - host: pkg.go.dev
+      license: "BSD-3-Clause (Go source documentation)"
+      holder: The Go Authors
