@@ -1,7 +1,7 @@
 {
   "name": "groundmap",
   "version": "0.0.1",
-  "description": "A verified map of programming knowledge: every concept linked to what you need first and to its official doc.",
+  "description": "Official docs, and what to learn first: an open docs hub with learning maps cited to the official docs.",
   "scripts": {
     "graph": "node --experimental-strip-types --no-warnings scripts/build-graph.ts",
     "predev": "npm run graph",
