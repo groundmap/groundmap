@@ -2,11 +2,48 @@ name: Deploy
 
 # Pushes to main go to production (groundmap.vercel.app). Pull requests from this repo get a preview link.
 # Needs three repo secrets: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID.
+#
+# Vercel builds from source (no --prebuilt), so a deploy uploads only the source files that changed.
+# That keeps us well inside the free plan's daily upload limit. Changes that can't affect the site
+# (docs, issue templates, tests) don't deploy at all.
 
 on:
   push:
     branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'data/**'
+      - 'catalog/**'
+      - 'sources/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'next.config.ts'
+      - 'postcss.config.mjs'
+      - 'tsconfig.json'
+      - 'components.json'
+      - 'vercel.json'
+      - '.vercelignore'
+      - '.github/workflows/deploy.yml'
   pull_request:
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'data/**'
+      - 'catalog/**'
+      - 'sources/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'next.config.ts'
+      - 'postcss.config.mjs'
+      - 'tsconfig.json'
+      - 'components.json'
+      - 'vercel.json'
+      - '.vercelignore'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
 
 concurrency:
   group: deploy-${{ github.ref }}
@@ -23,11 +60,13 @@ env:
 jobs:
   deploy:
     name: Deploy to Vercel
-    # Forks don't get secrets, so their pull requests skip this job.
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    # Forks and Dependabot don't get these secrets, so their pull requests skip this job.
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
     runs-on: ubuntu-latest
     environment:
-      name: ${{ github.event_name == 'push' && 'production' || 'preview' }}
+      name: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
       url: ${{ steps.deploy.outputs.url }}
     steps:
       - name: Check the Vercel token is set
@@ -42,16 +81,14 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-          cache: npm
       - run: npm install --global vercel@latest
-      - name: Pull Vercel settings
-        run: vercel pull --yes --environment=${{ github.event_name == 'push' && 'production' || 'preview' }} --token=${{ secrets.VERCEL_TOKEN }}
-      - name: Build
-        run: vercel build ${{ github.event_name == 'push' && '--prod' || '' }} --token=${{ secrets.VERCEL_TOKEN }}
       - name: Deploy
         id: deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          PROD: ${{ github.event_name == 'pull_request' && '' || '--prod' }}
         run: |
-          out=$(vercel deploy --prebuilt ${{ github.event_name == 'push' && '--prod' || '' }} --token=${{ secrets.VERCEL_TOKEN }})
+          out=$(vercel deploy --yes $PROD --token="$VERCEL_TOKEN")
           echo "$out"
           url=$(printf '%s' "$out" | grep -o 'https://[^" ]*\.vercel\.app' | head -n 1)
           echo "url=$url" >> "$GITHUB_OUTPUT"
