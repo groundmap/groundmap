@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!n) return {};
   return {
     title: `${n.name} in ${techOf(n.id)?.name ?? tech}: read it with what comes first`,
-    description: `${n.summary} The official section, with its prerequisites beside it.`,
+    description: `${n.summary} The official section, with what to learn first beside it.`,
     alternates: { canonical: `/read/${n.id}` },
   };
 }
@@ -37,8 +37,8 @@ export default async function ReadPage({ params }: { params: Promise<Params> }) 
   return (
     <Suspense
       fallback={
-        <article className="mx-auto w-full max-w-[760px] px-6 py-7 sm:px-8">
-          <h1 className="text-[clamp(1.75rem,1.3rem+1.4vw,2.5rem)] leading-[1.02]">{node(id)!.name}</h1>
+        <article className="w-full max-w-[760px] border-r border-rule bg-paper px-5 py-7 sm:px-8">
+          <h1 className="text-[clamp(1.625rem,1.3rem+1vw,2.125rem)] leading-tight tracking-[-0.025em]">{node(id)!.name}</h1>
           <div className="doc-prose mt-6" dangerouslySetInnerHTML={{ __html: first.html }} />
         </article>
       }

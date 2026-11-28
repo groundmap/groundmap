@@ -12,7 +12,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem disableTransitionOnChange>
         <TooltipProvider delay={800}>
           <CommandPaletteProvider>{children}</CommandPaletteProvider>
-          <Toaster position="bottom-center" visibleToasts={3} />
+          <Toaster position="bottom-right" visibleToasts={3} />
           <ReturnPrompt />
         </TooltipProvider>
       </ThemeProvider>

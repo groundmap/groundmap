@@ -1,13 +1,13 @@
 'use client';
-// A concept page's working surface. Map orients, Route gets you there, the panel explains one step.
-// The loop it runs: take the next step, read it, come back, say how it went, move up.
+// A concept page's working surface. The map shows the whole order, the list works through it, the panel explains one step.
+// The loop it runs: take the next step, read it, come back, say how it went, move on.
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import { toast } from 'sonner';
-import { ArrowUpRight, Link2, Map as MapIcon, ListOrdered } from 'lucide-react';
+import { ArrowUpRight, BookOpen, ChevronRight, Link2, ListOrdered, Workflow } from 'lucide-react';
 import { PathGraph } from '@/components/path/path-graph';
 import { ConceptPanel } from '@/components/path/concept-panel';
 import { StateGlyph } from '@/components/path/state-glyph';
@@ -15,8 +15,9 @@ import { RouteView } from '@/components/learn/route-view';
 import { Calibration } from '@/components/learn/calibration';
 import { changeLevel, openDoc, toggleKnownWithUndo } from '@/components/learn/actions';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { Segmented } from '@/components/ui/segmented';
 import { checkQuestion } from '@/components/learn/return-prompt';
-import { edgesTo, goalHref, goalsOf, graph, hrefOf, nameOf, node, readable, readHref, shortUrl, skillsOf } from '@/lib/data';
+import { edgesTo, goalHref, goalsOf, graph, hrefOf, nameOf, node, plural, readable, readHref, shortUrl, skillHref, skillsOf, techHref, techOf } from '@/lib/data';
 import { path } from '@/lib/graph';
 import { decodeKnown, encodeKnown, KNOWN_AT, type Level } from '@/lib/learn';
 import { closureOf, recordVisit, useKnown, useLevels } from '@/lib/known';
@@ -40,21 +41,23 @@ export function ConceptView({ target }: { target: string }) {
 
   useEffect(() => setSelected(target), [target]);
   useEffect(() => { recordVisit(target); }, [target]);
-  // Phones start on the Route; wide screens on the Map. The URL wins when it says.
+  // Phones start on the list; wide screens on the map. The URL wins when it says.
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 64rem)');
     const on = () => setWide(mq.matches);
     on(); mq.addEventListener('change', on);
     return () => mq.removeEventListener('change', on);
   }, []);
-  // Until the screen size is known, render neither view, so phones never flash the Map.
+  // Until the screen size is known, render neither view, so phones never flash the map.
   const activeView = view ?? (wide === null ? null : wide ? 'map' : 'route');
 
   const before = steps.filter(s => s.state !== 'target');
   const knownCount = before.filter(s => s.state === 'known').length;
   const targetNode = node(target)!;
-  const summits = edgesTo(target, 'requires').map(e => e.from);
-  // Where the learner stands on this climb decides the heading and the one primary action.
+  const tech = techOf(target);
+  const skill = skillsOf(target)[0];
+  const builtOn = edgesTo(target, 'requires').map(e => e.from);
+  // Where the learner stands decides the status line and the one primary action.
   const stage: 'shared' | 'reached' | 'foundation' | 'ready' | 'climbing' =
     shared ? 'shared'
     : (levels[target] ?? 0) >= KNOWN_AT ? 'reached'
@@ -64,16 +67,9 @@ export function ConceptView({ target }: { target: string }) {
   const next = stage === 'climbing' && start ? node(start.id) : undefined;
   const nextLevel = next ? (levels[next.id] ?? 0) : 0;
   const goalOfTarget = skillsOf(target).flatMap(s => goalsOf(s.id))[0];
-  const nextSummit = summits.find(id => (graph.ancestors[id] ?? []).every(a => a === target || knownAll.has(a))) ?? summits[0];
-  const title = {
-    shared: `Shared progress: ${knownCount} of ${before.length} known before ${targetNode.name}`,
-    reached: `You’ve reached ${targetNode.name}`,
-    foundation: `Start here: ${targetNode.name}`,
-    ready: `You’re ready for ${targetNode.name}`,
-    climbing: `What to learn before ${targetNode.name}`,
-  }[stage];
+  const nextUp = builtOn.find(id => (graph.ancestors[id] ?? []).every(a => a === target || knownAll.has(a))) ?? builtOn[0];
 
-  // Keyboard: arrows walk the learning order, K toggles known, 1 to 4 set a level, O opens the doc, Enter makes the step the target.
+  // Keyboard: arrows walk the learning order, K toggles known, 1 to 4 set a level, O opens the doc, Enter opens the step's own page.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -99,93 +95,104 @@ export function ConceptView({ target }: { target: string }) {
     const url = new URL(window.location.href);
     url.searchParams.set('known', encodeKnown(mine));
     try { await navigator.clipboard.writeText(url.toString()); toast('Link to your progress copied'); }
-    catch { toast('Copy failed. The link is in the address bar.'); router.replace(url.pathname + url.search); }
+    catch { toast('Could not copy. The link is in the address bar.'); router.replace(url.pathname + url.search); }
   };
 
   return (
-    <div className="grid flex-1 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="grid flex-1 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_400px]">
       <Calibration />
       <section aria-labelledby="path-title" className="relative flex min-h-[86dvh] flex-col overflow-clip bg-paper-2 lg:min-h-0">
         {shared && (
-          <div role="status" className="flex flex-wrap items-center justify-between gap-3 border-b border-rule bg-paper-3 px-5 py-2.5 text-[0.9375rem] sm:px-7">
-            <span>You are looking at someone else’s progress. Nothing here changes yours.</span>
-            <Button variant="outline" size="sm" onClick={() => setShared(null)}>Use my own</Button>
+          <div role="status" className="flex flex-wrap items-center justify-between gap-3 border-b border-target/30 bg-target-soft px-5 py-2.5 text-[0.9375rem] sm:px-6">
+            <span>You are viewing someone else’s progress. Nothing here changes yours.</span>
+            <Button variant="outline" size="sm" onClick={() => setShared(null)}>Show my progress</Button>
           </div>
         )}
-        <header className="relative z-10 bg-linear-to-b from-paper-2 from-70% to-transparent px-5 pt-5 pb-6 sm:px-7 sm:pt-7">
+        <header className="border-b border-rule bg-paper px-5 pt-4 pb-5 sm:px-6">
+          {tech && (
+            <nav aria-label="Breadcrumb" className="mb-3">
+              <ol className="flex flex-wrap items-center gap-1 text-sm text-ink-3">
+                <li><Link href={techHref(tech.id)} className="rounded-sm transition-colors hover:text-ink">{tech.name}</Link></li>
+                {skill && (
+                  <li className="flex items-center gap-1">
+                    <ChevronRight className="size-3.5" aria-hidden="true" />
+                    <Link href={skillHref(skill.id)} className="rounded-sm transition-colors hover:text-ink">{skill.name}</Link>
+                  </li>
+                )}
+              </ol>
+            </nav>
+          )}
           <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
             <div className="min-w-0">
-              <h1 id="path-title" className="max-w-[24ch] text-[clamp(1.875rem,1.4rem+1.6vw,2.75rem)] leading-[0.98]">
-                {title}
-              </h1>
-              <p className="num mt-2.5 text-[1.0625rem] text-ink-2" aria-live="polite">
-                {stage === 'foundation' && 'A foundation: nothing to learn first. Read it, then climb.'}
-                {stage === 'climbing' && start && <>{knownCount} of {before.length} known. Next: <span className="font-semibold text-missing-ink">{nameOf(start.id)}</span>.</>}
-                {stage === 'ready' && `All ${before.length} prerequisites known. Time for the real thing.`}
-                {stage === 'reached' && (summits.length ? 'You can explain it. The ground above is open.' : 'You can explain it. This is a summit of the map so far.')}
-                {stage === 'shared' && 'Their known concepts are green. Open your own to compare.'}
+              <h1 id="path-title" className="text-h1">{targetNode.name}</h1>
+              <p className="num mt-1.5 text-[0.9375rem] text-ink-2" aria-live="polite">
+                {stage === 'foundation' && 'Nothing to learn first. A good place to start.'}
+                {stage === 'climbing' && start && <>You know {knownCount} of the {plural(before.length, 'concept')} it builds on. Next: <span className="font-medium text-learn-ink">{nameOf(start.id)}</span>.</>}
+                {stage === 'ready' && `You know ${before.length === 1 ? 'the one concept' : `all ${before.length} concepts`} it builds on. Read it next.`}
+                {stage === 'reached' && (builtOn.length ? `You know it. ${builtOn.length === 1 ? 'One concept on the map builds' : `${builtOn.length} concepts on the map build`} on it.` : 'You know it. Nothing on the map builds on it yet.')}
+                {stage === 'shared' && `They know ${knownCount} of the ${plural(before.length, 'concept')} it builds on.`}
               </p>
-              {before.length > 0 && (
-                <div className="mt-3 flex max-w-80 gap-0.5" aria-hidden="true">
-                  {before.map(s => {
-                    const l = levels[s.id] ?? 0;
-                    return <span key={s.id} className={cn('h-1.5 flex-1 rounded-[2px] transition-colors duration-200', s.state === 'known' ? 'bg-known' : l === 1 ? 'bg-known/40' : 'bg-rule-2')} />;
-                  })}
-                </div>
-              )}
             </div>
-            <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Path view">
-              <div className="inline-flex rounded-lg border border-rule-2 bg-paper p-0.5">
-                {VIEWS.map(v => (
-                  <button
-                    key={v}
-                    type="button"
-                    aria-pressed={activeView === v}
-                    onClick={() => setView(v)}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-sm font-medium text-ink-3 transition-[background-color,color] duration-150 hover:text-ink aria-pressed:bg-ink aria-pressed:text-paper"
-                  >
-                    {v === 'map' ? <MapIcon className="size-4" aria-hidden="true" /> : <ListOrdered className="size-4" aria-hidden="true" />}
-                    {v === 'map' ? 'Map' : 'Route'}
-                  </button>
-                ))}
-              </div>
+            <div className="flex items-center gap-2">
+              <Segmented
+                label="View"
+                value={activeView}
+                onChange={v => setView(v)}
+                options={[
+                  { value: 'map', label: <><Workflow aria-hidden="true" />Map</> },
+                  { value: 'route', label: <><ListOrdered aria-hidden="true" />List</> },
+                ]}
+              />
               {!shared && (
-                <Button variant="ghost" size="sm" onClick={share} aria-label="Copy a link to your progress on this path">
+                <Button variant="outline" size="sm" onClick={share} aria-label="Copy a link to your progress on this page" className="h-9">
                   <Link2 aria-hidden="true" />
                   Share
                 </Button>
               )}
             </div>
           </div>
+
+          {before.length > 0 && (
+            <div className="mt-4 flex max-w-md gap-0.5" aria-hidden="true">
+              {before.map(s => {
+                const l = levels[s.id] ?? 0;
+                return <span key={s.id} className={cn('h-1 flex-1 rounded-full transition-colors duration-[var(--dur-short)]', s.state === 'known' ? 'bg-known' : l === 1 ? 'bg-known/40' : 'bg-rule-2')} />;
+              })}
+            </div>
+          )}
+
           {/* The page's one primary action: the next step, never the doc you are not ready for. */}
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
             {next?.doc && (
               <Button size="lg" onClick={() => (readable(next.id) ? router.push(readHref(next.id, target)) : openDoc(next.id, next.doc!))}>
-                {nextLevel === 1 ? `Back to ${next.name}` : `Start with ${next.name}`}
-                <ArrowUpRight aria-hidden="true" />
+                {readable(next.id) ? <BookOpen aria-hidden="true" /> : <ArrowUpRight aria-hidden="true" />}
+                {nextLevel === 1 ? `Continue with ${next.name}` : `Start with ${next.name}`}
               </Button>
             )}
-            {stage === 'reached' && (nextSummit ? (
-              <Link href={hrefOf(nextSummit)} className={buttonVariants({ size: 'lg' })}>Climb to {nameOf(nextSummit)}</Link>
+            {stage === 'reached' && (nextUp ? (
+              <Link href={hrefOf(nextUp)} className={buttonVariants({ size: 'lg' })}>Next: {nameOf(nextUp)}</Link>
             ) : (
-              <Link href={goalOfTarget ? goalHref(goalOfTarget) : '/goals'} className={buttonVariants({ size: 'lg' })}>{goalOfTarget ? `Back to ${nameOf(goalOfTarget)}` : 'Pick your next goal'}</Link>
+              <Link href={goalOfTarget ? goalHref(goalOfTarget) : '/goals'} className={buttonVariants({ size: 'lg' })}>{goalOfTarget ? `Back to ${nameOf(goalOfTarget)}` : 'Choose a goal'}</Link>
             ))}
-            {stage === 'shared' && <Button variant="outline" onClick={() => setShared(null)}>Compare with mine</Button>}
             {(stage === 'ready' || stage === 'foundation') && targetNode.doc && (
               <Button size="lg" onClick={() => openDoc(target, targetNode.doc!)}>
-                Read the {targetNode.name} doc
                 <ArrowUpRight aria-hidden="true" />
+                Read about {targetNode.name}
               </Button>
             )}
-            {next?.doc && nextLevel !== 1 && <span className="text-sm text-ink-3">{readable(next.id) ? 'Opens the official section in the reader, with what comes before it.' : `Opens ${shortUrl(next.doc)}. Come back and say how it went.`}</span>}
-            {next && nextLevel === 1 && checkQuestion(next.id) && (
-              <span className="max-w-[60ch] text-sm text-ink-2"><span className="font-semibold">Check yourself. </span>{checkQuestion(next.id)}</span>
+            {next?.doc && nextLevel !== 1 && (
+              <span className="max-w-[52ch] text-sm text-ink-3">
+                {readable(next.id) ? 'Opens the official docs here, with what comes first beside them.' : `Opens ${shortUrl(next.doc).split('/')[0]}. When you come back, we ask how it went.`}
+              </span>
             )}
-            {(stage === 'ready' || stage === 'foundation') && summits.length > 0 && (
+            {next && nextLevel === 1 && checkQuestion(next.id) && (
+              <span className="max-w-[60ch] text-sm text-ink-2"><span className="font-medium text-ink">Check yourself: </span>{checkQuestion(next.id)}</span>
+            )}
+            {(stage === 'ready' || stage === 'foundation') && builtOn.length > 0 && (
               <span className="flex flex-wrap items-center gap-2 text-sm text-ink-3">
-                Then climb to
-                {summits.map(id => (
-                  <a key={id} href={hrefOf(id)} className="rounded-md border border-rule-2 bg-paper px-2 py-1 font-medium text-ink hover:border-ink-3">{nameOf(id)}</a>
+                Then
+                {builtOn.map(id => (
+                  <Link key={id} href={hrefOf(id)} className="inline-flex h-7 items-center rounded-md border border-rule-2 bg-paper px-2 font-medium text-ink transition-colors hover:border-ink-3 hover:bg-paper-2">{nameOf(id)}</Link>
                 ))}
               </span>
             )}
@@ -195,21 +202,20 @@ export function ConceptView({ target }: { target: string }) {
         <div className="relative min-h-0 flex-1">
           <AnimatePresence mode="wait" initial={false}>
             {activeView === 'map' ? (
-              <motion.div key="map" className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+              <motion.div key="map" className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.16 }}>
                 <PathGraph target={target} steps={steps} startId={start?.id} selected={selected} onSelect={setSelected} onOpen={id => router.push(hrefOf(id))} />
-                <ul aria-label="Legend" className="absolute right-4 bottom-4 z-10 hidden flex-wrap gap-x-4 gap-y-1 rounded-lg border border-rule bg-paper px-3 py-2 text-xs text-ink-3 sm:flex">
-                  <li className="flex items-center gap-1.5"><StateGlyph state="known" className="size-3" />Known</li>
-                  <li className="flex items-center gap-1.5"><StateGlyph state="missing" className="size-3" />Missing</li>
-                  <li className="flex items-center gap-1.5 text-signal"><StateGlyph state="target" className="size-3" /><span className="text-ink-3">Target</span></li>
-                  <li className="flex items-center gap-1.5"><span className="w-4 border-t-[1.5px] border-dashed border-ink-3" />AI draft</li>
-                  <li className="flex items-center gap-1.5"><span className="w-4 border-t border-contour" />Ground: prerequisite depth</li>
+                <ul aria-label="Legend" className="absolute right-4 bottom-4 z-10 hidden flex-wrap gap-x-4 gap-y-1 rounded-md border border-rule bg-paper px-3 py-2 text-[0.8125rem] text-ink-3 sm:flex">
+                  <li className="flex items-center gap-1.5"><StateGlyph state="known" className="size-3.5" />Known</li>
+                  <li className="flex items-center gap-1.5"><StateGlyph state="missing" className="size-3.5" />To learn</li>
+                  <li className="flex items-center gap-1.5"><StateGlyph state="target" className="size-3.5" />{targetNode.name}</li>
+                  <li className="flex items-center gap-1.5"><span className="w-4 border-t-[1.5px] border-dashed border-ink-3" />Not yet checked</li>
                 </ul>
               </motion.div>
-            ) : (
-              <motion.div key="route" className="lg:absolute lg:inset-0 lg:overflow-y-auto" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+            ) : activeView === 'route' ? (
+              <motion.div key="route" className="lg:absolute lg:inset-0 lg:overflow-y-auto" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.16 }}>
                 <RouteView target={target} steps={steps} startId={start?.id} levels={shared ? {} : levels} knownAll={knownAll} selected={selected} onSelect={setSelected} readOnly={!!shared} />
               </motion.div>
-            )}
+            ) : null}
           </AnimatePresence>
         </div>
       </section>

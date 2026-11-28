@@ -1,33 +1,52 @@
 import Link from 'next/link';
 import { Logo } from '@/components/brand/logo';
-import { REPO } from '@/components/site-header';
+import { REPO } from '@/lib/utils';
+
+const COLUMNS = [
+  {
+    title: 'Product',
+    links: [
+      { href: '/docs', label: 'Docs directory' },
+      { href: '/map', label: 'The whole map' },
+      { href: '/explore', label: 'All concepts' },
+      { href: '/goals', label: 'Goals' },
+    ],
+  },
+  {
+    title: 'Project',
+    links: [
+      { href: '/contribute', label: 'Check a step' },
+      { href: REPO, label: 'Source on GitHub' },
+      { href: `${REPO}/blob/main/CONTRIBUTING.md`, label: 'Contributing guide' },
+      { href: `${REPO}/blob/main/docs/SCHEMA.md`, label: 'Data format' },
+    ],
+  },
+];
 
 export function SiteFooter() {
   return (
     <footer className="border-t border-rule bg-paper-2">
-      <div className="mx-auto grid max-w-[1320px] gap-10 px-4 py-14 sm:px-6 md:grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))]">
+      <div className="wrap grid gap-10 py-14 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <div className="max-w-sm">
           <Logo />
-          <p className="mt-4 text-[0.9375rem] text-ink-3">
-            An open map of programming knowledge. Code under AGPL-3.0, graph data under CC BY-SA 4.0, docs linked and quoted briefly with credit.
+          <p className="mt-4 text-sm text-ink-3">
+            Open source. Code under AGPL-3.0, data under CC BY-SA 4.0. Official docs are linked, and quoted briefly with credit.
           </p>
         </div>
-        <nav aria-label="Product" className="text-[0.9375rem]">
-          <p className="font-medium text-ink">Product</p>
-          <ul className="mt-3 space-y-2 text-ink-2">
-            <li><Link className="hover:text-ink hover:underline" href="/explore">Explore</Link></li>
-            <li><Link className="hover:text-ink hover:underline" href="/contribute">Verify an edge</Link></li>
-            <li><Link className="hover:text-ink hover:underline" href="/go/goroutines">Example: goroutines</Link></li>
-          </ul>
-        </nav>
-        <nav aria-label="Project" className="text-[0.9375rem]">
-          <p className="font-medium text-ink">Project</p>
-          <ul className="mt-3 space-y-2 text-ink-2">
-            <li><a className="hover:text-ink hover:underline" href={REPO}>Source on GitHub</a></li>
-            <li><a className="hover:text-ink hover:underline" href={`${REPO}/blob/main/CONTRIBUTING.md`}>Contributing guide</a></li>
-            <li><a className="hover:text-ink hover:underline" href={`${REPO}/blob/main/docs/SCHEMA.md`}>Graph schema</a></li>
-          </ul>
-        </nav>
+        {COLUMNS.map(c => (
+          <nav key={c.title} aria-label={c.title} className="text-sm">
+            <p className="font-medium text-ink">{c.title}</p>
+            <ul className="mt-3 grid gap-2 text-ink-2">
+              {c.links.map(l => (
+                <li key={l.label}>
+                  {l.href.startsWith('/')
+                    ? <Link className="transition-colors hover:text-ink hover:underline" href={l.href}>{l.label}</Link>
+                    : <a className="transition-colors hover:text-ink hover:underline" href={l.href}>{l.label}</a>}
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
       </div>
     </footer>
   );

@@ -16,8 +16,8 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        'inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 text-[0.9375rem] font-medium transition-[background-color,border-color,color] duration-150',
-        on ? 'border-known bg-known text-paper' : 'border-rule-2 bg-paper text-ink hover:border-ink-3 active:bg-paper-3',
+        'inline-flex min-h-10 items-center gap-2 rounded-md border px-3 text-[0.9375rem] font-medium transition-[background-color,border-color,color] duration-[var(--dur-micro)]',
+        on ? 'border-known/50 bg-known-soft text-known-ink' : 'border-rule-2 bg-paper text-ink hover:border-ink-3 hover:bg-paper-2 active:bg-paper-3',
       )}
     >
       {on && <Check className="size-4" aria-hidden="true" />}
@@ -53,9 +53,9 @@ export function Calibration({ defaultTech }: { defaultTech?: string }) {
         {step === 'stack' ? (
           <>
             <DialogHeader>
-              <DialogTitle className="font-display text-[1.75rem] leading-tight">What do you work with?</DialogTitle>
-              <DialogDescription className="text-[0.9375rem] text-ink-2">
-                Pick every technology you use. Paths, goals and search put them first.
+              <DialogTitle className="pr-8 text-[1.375rem] leading-tight tracking-[-0.02em]">What do you work with?</DialogTitle>
+              <DialogDescription>
+                Pick the technologies you use. We show them first in search, goals and every concept page.
               </DialogDescription>
             </DialogHeader>
             <ul className="flex flex-wrap gap-2 py-2">
@@ -71,9 +71,9 @@ export function Calibration({ defaultTech }: { defaultTech?: string }) {
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle className="font-display text-[1.75rem] leading-tight">Which of these do you already use?</DialogTitle>
-              <DialogDescription className="text-[0.9375rem] text-ink-2">
-                Tick the foundations you have written real code with. Every path skips them from now on. You can change this on any step.
+              <DialogTitle className="pr-8 text-[1.375rem] leading-tight tracking-[-0.02em]">Which of these have you already used?</DialogTitle>
+              <DialogDescription>
+                Select the basics you have written real code with, and we mark them as known on every concept page. You can change this later on any step.
               </DialogDescription>
             </DialogHeader>
             <ul className="flex flex-wrap gap-2 py-2">
@@ -81,13 +81,13 @@ export function Calibration({ defaultTech }: { defaultTech?: string }) {
                 <li key={c.id}>
                   <Chip on={picked.has(c.id)} onClick={() => setPicked(p => toggle(p, c.id))}>
                     {c.name}
-                    {stack.size > 1 && <span className="text-xs font-normal opacity-75">{technologies.find(t => t.id === tech)?.name}</span>}
+                    {stack.size > 1 && <span className="text-[0.8125rem] font-normal text-ink-3">{technologies.find(t => t.id === tech)?.name}</span>}
                   </Chip>
                 </li>
               ))}
             </ul>
             <DialogFooter className="gap-2 sm:justify-between">
-              <Button variant="ghost" onClick={() => close(true)}>Skip, start from zero</Button>
+              <Button variant="ghost" onClick={() => close(true)}>Skip, I am new to all of them</Button>
               <Button onClick={() => close(true)} disabled={!picked.size}>
                 {picked.size ? `Save ${picked.size} as used` : 'Save'}
               </Button>

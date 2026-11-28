@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { ChevronRight } from 'lucide-react';
 import { GoalBoard, type GoalSection } from '@/components/learn/goal-board';
 import { edgesTo, graph, node, plural } from '@/lib/data';
 
@@ -22,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { goal } = await params;
   const g = node(`goal/${goal}`);
   if (!g) return {};
-  return { title: `${g.name}: the map`, description: `${g.summary} Every concept it needs, in learning order, each linked to the official docs.` };
+  return { title: g.name, description: `${g.summary} Every concept it needs, in learning order, each linked to the official docs.` };
 }
 
 export default async function GoalPage({ params }: { params: Promise<Params> }) {
@@ -31,14 +33,19 @@ export default async function GoalPage({ params }: { params: Promise<Params> }) 
   if (!g || g.type !== 'goal') notFound();
   const sections = sectionsOf(g.id);
   return (
-    <div className="mx-auto w-full max-w-[1320px] px-4 py-14 sm:px-6 sm:py-20">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
-        <h1 className="max-w-[14ch] text-(length:--text-section) leading-(--text-section--line-height)">{g.name}</h1>
-        <p className="max-w-[44ch] text-lead text-ink-2">
-          {g.summary} {plural(sections.length, 'universal skill')}, grounded in the docs of each technology that implements them.
-        </p>
-      </div>
-      <Suspense fallback={<div className="mt-10 h-56 animate-pulse rounded-xl bg-paper-2" aria-busy="true" />}>
+    <div className="wrap py-12 sm:py-16">
+      <nav aria-label="Breadcrumb" className="mb-4">
+        <ol className="flex items-center gap-1 text-sm text-ink-3">
+          <li><Link href="/goals" className="rounded-sm transition-colors hover:text-ink">Goals</Link></li>
+          <li aria-hidden="true"><ChevronRight className="size-3.5" /></li>
+          <li aria-current="page" className="text-ink-2">{g.name}</li>
+        </ol>
+      </nav>
+      <h1 className="text-h1">{g.name}</h1>
+      <p className="mt-3 max-w-[60ch] text-lead text-ink-2">
+        {g.summary} {plural(sections.length, 'skill')}, each linked to the official docs of every technology that has it.
+      </p>
+      <Suspense fallback={<div className="mt-10 h-56 animate-pulse rounded-xl bg-paper-2" aria-busy="true" aria-label="Loading your progress" />}>
         <GoalBoard sections={sections} />
       </Suspense>
     </div>

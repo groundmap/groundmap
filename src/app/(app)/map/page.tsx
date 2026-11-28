@@ -4,7 +4,7 @@ import { stats } from '@/lib/data';
 
 export const metadata: Metadata = {
   title: 'The whole map',
-  description: `Every goal, universal skill and concept on Groundmap in one view: ${stats.concepts} concepts, laid out by what you need to learn first.`,
+  description: `Every goal, skill and concept on Groundmap in one view: ${stats.concepts} concepts, laid out by what you need to learn first.`,
 };
 
 export default function MapPage() {

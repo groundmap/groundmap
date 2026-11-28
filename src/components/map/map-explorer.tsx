@@ -1,5 +1,5 @@
 'use client';
-// The whole map: goals, universal skills and every concept, laid out by learning depth.
+// The whole map: goals, skills and every concept, laid out by what you need to learn first.
 // Select anything to see what it connects to; search flies to it.
 import { memo, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -9,7 +9,7 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/base.css';
 import { Search, X } from 'lucide-react';
-import { buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { concepts, goalHref, goals, graph, hrefOf, node, readable, readHref, skillHref, skills, techOf } from '@/lib/data';
 import { directRequires } from '@/lib/graph';
 import { layered, NODE_H, NODE_W } from '@/lib/layout';
@@ -21,25 +21,26 @@ type MapData = { label: string; kind: Kind; sub?: string; known: boolean; dim: b
 type MapNode = FlowNode<MapData, 'map'>;
 
 const KIND_STYLE: Record<Kind, string> = {
-  goal: 'border-ink bg-ink text-paper font-semibold',
-  skill: 'border-contour-strong bg-paper text-ink font-semibold',
+  goal: 'border-ink bg-ink text-paper font-medium',
+  skill: 'border-ink-3 bg-paper text-ink font-medium',
   concept: 'border-rule-2 bg-paper text-ink',
 };
+const KIND_LABEL: Record<Kind, string> = { goal: 'Goal', skill: 'Skill', concept: 'Concept' };
 
 const MapCard = memo(function MapCard({ data }: NodeProps<MapNode>) {
   return (
     <div
       className={cn(
-        'flex flex-col justify-center rounded-lg border px-3.5 transition-opacity duration-200',
+        'flex cursor-pointer flex-col justify-center rounded-lg border px-3.5 transition-[opacity,box-shadow] duration-[var(--dur-short)]',
         KIND_STYLE[data.kind],
-        data.kind === 'concept' && data.known && 'border-known bg-known-wash',
+        data.kind === 'concept' && data.known && 'border-known/50 bg-known-soft',
         data.dim && 'opacity-25',
-        data.chosen && 'outline-2 outline-offset-4 outline-signal',
+        data.chosen && 'shadow-[0_0_0_2px_var(--paper),0_0_0_4px_var(--target)]',
       )}
       style={{ width: NODE_W, height: NODE_H }}
     >
       <span className="truncate text-[0.9375rem] leading-tight">{data.label}</span>
-      {data.sub && <span className={cn('truncate text-xs', data.kind === 'goal' ? 'text-paper/75' : 'text-ink-3')}>{data.sub}</span>}
+      {data.sub && <span className={cn('truncate text-[0.8125rem]', data.kind === 'goal' ? 'text-paper/70' : 'text-ink-3')}>{data.sub}</span>}
       <Handle type="target" position={Position.Left} isConnectable={false} className="!pointer-events-none !opacity-0" />
       <Handle type="source" position={Position.Right} isConnectable={false} className="!pointer-events-none !opacity-0" />
     </div>
@@ -62,7 +63,7 @@ function useLayout() {
       ...column(skills.map(s => s.id), COL),
       ...[...conceptLay.placed].map(([id, p]) => [id, { x: 2 * COL + p.layer * COL, y: p.y }] as const),
     ]);
-    // Every edge runs from what sits on the left (goal, skill, prerequisite) to what builds on it.
+    // Every edge runs from what sits on the left (goal, skill, what to learn first) to what builds on it.
     const edges: FlowEdge[] = graph.edges
       .filter(e => pos.has(e.from) && pos.has(e.to) && (e.type === 'requires' || e.type === 'implements' || (e.type === 'part_of' && node(e.to)?.type === 'goal')))
       .map(e => ({
@@ -70,7 +71,7 @@ function useLayout() {
         source: e.to,
         target: e.from,
         focusable: false,
-        style: { stroke: e.type === 'requires' ? 'var(--ink-3)' : 'var(--contour)', strokeDasharray: e.type === 'requires' ? undefined : '4 5', opacity: 0.7 },
+        style: { stroke: e.type === 'requires' ? 'var(--ink-3)' : 'var(--rule-2)', strokeDasharray: e.type === 'requires' ? undefined : '4 5', opacity: 0.8 },
       }));
     return { pos, edges };
   }, []);
@@ -100,10 +101,10 @@ function Explorer() {
     const kind = n.type as Kind;
     return {
       id, type: 'map', position: p, draggable: false, connectable: false,
-      ariaLabel: `${n.name}, ${kind}`,
+      ariaLabel: `${n.name}, ${KIND_LABEL[kind].toLowerCase()}`,
       data: {
         label: n.name, kind, known: knownAll.has(id), chosen: chosen === id, dim: !!near && !near.has(id),
-        sub: kind === 'concept' ? techOf(id)?.name : kind === 'skill' ? 'Universal skill' : 'Goal',
+        sub: kind === 'concept' ? techOf(id)?.name : KIND_LABEL[kind],
       },
     };
   });
@@ -135,7 +136,7 @@ function Explorer() {
       proOptions={{ hideAttribution: true }}
       className="!bg-paper-2"
     >
-      <Background variant={BackgroundVariant.Dots} gap={22} size={1} color="var(--rule-2)" />
+      <Background variant={BackgroundVariant.Dots} gap={20} size={1} color="var(--rule-2)" />
       <Panel position="top-left" className="!m-4 w-[min(360px,calc(100vw-2rem))]">
         <label className="relative block">
           <span className="sr-only">Find on the map</span>
@@ -145,50 +146,53 @@ function Explorer() {
             onChange={e => setQ(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter' && matches[0]) fly(matches[0]); }}
             placeholder="Find a concept, skill or goal"
-            className="h-11 w-full rounded-lg border border-rule-2 bg-paper pr-3 pl-9 text-base text-ink shadow-[var(--shadow-pop)] placeholder:text-ink-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="h-10 w-full rounded-md border border-rule-2 bg-paper pr-3 pl-9 text-[0.9375rem] text-ink shadow-[var(--shadow-pop)] transition-[border-color] duration-[var(--dur-micro)] placeholder:text-ink-3 hover:border-ink-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           />
         </label>
         {matches.length > 0 && (
-          <ul className="mt-1 overflow-clip rounded-lg border border-rule bg-paper shadow-[var(--shadow-pop)]">
+          <ul className="mt-1 overflow-clip rounded-md border border-rule bg-paper p-1 shadow-[var(--shadow-pop)]">
             {matches.map(id => (
               <li key={id}>
-                <button type="button" onClick={() => fly(id)} className="flex min-h-10 w-full items-center justify-between gap-3 px-3 text-left hover:bg-paper-2 active:bg-paper-3">
+                <button type="button" onClick={() => fly(id)} className="flex min-h-9 w-full items-center justify-between gap-3 rounded-sm px-2.5 text-left text-[0.9375rem] transition-colors hover:bg-paper-3 active:bg-rule">
                   <span className="font-medium">{node(id)!.name}</span>
-                  <span className="text-xs text-ink-3">{node(id)!.type === 'concept' ? techOf(id)?.name : node(id)!.type}</span>
+                  <span className="text-[0.8125rem] text-ink-3">{node(id)!.type === 'concept' ? techOf(id)?.name : KIND_LABEL[node(id)!.type as Kind]}</span>
                 </button>
               </li>
             ))}
           </ul>
         )}
+        {q.trim() && !matches.length && (
+          <p className="mt-1 rounded-md border border-rule bg-paper px-3 py-2 text-sm text-ink-2 shadow-[var(--shadow-pop)]">Nothing on the map by that name yet.</p>
+        )}
       </Panel>
       {c && (
         <Panel position="top-right" className="!m-4 w-[min(340px,calc(100vw-2rem))] rounded-xl border border-rule bg-paper p-5 shadow-[var(--shadow-pop)]">
           <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-sm text-ink-3">{c.type === 'concept' ? techOf(c.id)?.name : c.type === 'skill' ? 'Universal skill' : 'Goal'}</p>
-              <h2 className="mt-1 text-[1.5rem] leading-tight">{c.name}</h2>
+            <div className="min-w-0">
+              <p className="text-sm text-ink-3">{c.type === 'concept' ? techOf(c.id)?.name : KIND_LABEL[c.type as Kind]}</p>
+              <h2 className="mt-0.5 text-[1.375rem] leading-tight tracking-[-0.02em]">{c.name}</h2>
             </div>
-            <button type="button" onClick={() => setChosen(null)} aria-label="Close" className="rounded-md p-1 text-ink-3 hover:bg-paper-2 hover:text-ink"><X className="size-4" /></button>
+            <Button variant="ghost" size="icon-sm" onClick={() => setChosen(null)} aria-label="Close details" className="-mt-1 -mr-2"><X /></Button>
           </div>
           <p className="mt-2 text-[0.9375rem] text-ink-2">{c.summary}</p>
           <div className="mt-4 flex flex-wrap gap-2">
-            {c.type === 'concept' && <Link href={hrefOf(c.id)} className={buttonVariants({ size: 'sm' })}>Open its path</Link>}
+            {c.type === 'concept' && <Link href={hrefOf(c.id)} className={buttonVariants({ size: 'sm' })}>See what to learn first</Link>}
             {c.type === 'concept' && readable(c.id) && <Link href={readHref(c.id)} className={buttonVariants({ variant: 'outline', size: 'sm' })}>Read it</Link>}
             {c.type === 'skill' && <Link href={skillHref(c.id)} className={buttonVariants({ size: 'sm' })}>Open the skill</Link>}
             {c.type === 'goal' && <Link href={goalHref(c.id)} className={buttonVariants({ size: 'sm' })}>Open the goal</Link>}
           </div>
         </Panel>
       )}
-      <Panel position="bottom-right" className="!m-4 hidden flex-wrap gap-x-4 gap-y-1 rounded-lg border border-rule bg-paper px-3 py-2 text-xs text-ink-3 sm:flex">
+      <Panel position="bottom-right" className="!m-4 hidden flex-wrap gap-x-4 gap-y-1 rounded-md border border-rule bg-paper px-3 py-2 text-[0.8125rem] text-ink-3 sm:flex">
         <span className="flex items-center gap-1.5"><span className="size-3 rounded-sm bg-ink" />Goal</span>
-        <span className="flex items-center gap-1.5"><span className="size-3 rounded-sm border-2 border-contour-strong" />Universal skill</span>
-        <span className="flex items-center gap-1.5"><span className="size-3 rounded-sm border border-rule-2" />Concept</span>
-        <span className="flex items-center gap-1.5"><span className="size-3 rounded-sm border border-known bg-known-wash" />Known to you</span>
+        <span className="flex items-center gap-1.5"><span className="size-3 rounded-sm border-[1.5px] border-ink-3" />Skill</span>
+        <span className="flex items-center gap-1.5"><span className="size-3 rounded-sm border border-rule-2 bg-paper" />Concept</span>
+        <span className="flex items-center gap-1.5"><span className="size-3 rounded-sm border border-known/50 bg-known-soft" />Known to you</span>
         <span className="flex items-center gap-1.5"><span className="w-4 border-t-[1.5px] border-ink-3" />Learn first</span>
-        <span className="flex items-center gap-1.5"><span className="w-4 border-t-[1.5px] border-dashed border-contour" />Belongs to</span>
+        <span className="flex items-center gap-1.5"><span className="w-4 border-t-[1.5px] border-dashed border-ink-3" />Part of</span>
       </Panel>
       <Controls showInteractive={false} position="bottom-left" />
-      <MiniMap position="bottom-left" pannable zoomable className="!left-14 hidden sm:block" nodeColor="var(--rule-2)" maskColor="var(--paper-2)" />
+      <MiniMap position="bottom-left" pannable zoomable className="!left-12 hidden sm:block" nodeColor="var(--rule-2)" maskColor="var(--paper-2)" />
     </ReactFlow>
   );
 }

@@ -11,11 +11,11 @@ export function StateGlyph({ state, className }: { state: NodeState; className?:
           <path d="M4.8 8.2l2.1 2.2 4.3-4.6" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="stroke-paper" />
         </>
       )}
-      {state === 'missing' && <circle cx="8" cy="8" r="6.2" fill="none" strokeWidth="1.8" className="stroke-missing" />}
+      {state === 'missing' && <circle cx="8" cy="8" r="6.1" fill="none" strokeWidth="1.8" className="stroke-learn" />}
       {state === 'target' && (
         <>
-          <circle cx="8" cy="8" r="6.2" fill="none" strokeWidth="1.8" className="stroke-current" />
-          <circle cx="8" cy="8" r="2.6" className="fill-current" />
+          <circle cx="8" cy="8" r="6.1" fill="none" strokeWidth="1.8" className="stroke-target" />
+          <circle cx="8" cy="8" r="2.6" className="fill-target" />
         </>
       )}
     </svg>

@@ -1,10 +1,10 @@
 'use client';
-// The Reader: official doc sections in one calm layout, with the ground beside them.
-// Prerequisites and concept links in the text open as stacked panes to the right, so you never lose your place.
+// The Reader: official doc sections in one calm layout, with what comes first beside them.
+// Concepts linked in the text open as stacked panes to the right, so you never lose your place.
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { parseAsArrayOf, parseAsString, useQueryState } from 'nuqs';
-import { ArrowUpRight, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, X } from 'lucide-react';
 import { LevelPicker } from '@/components/learn/level-picker';
 import { changeLevel } from '@/components/learn/actions';
 import { StateGlyph } from '@/components/path/state-glyph';
@@ -51,7 +51,7 @@ export function ReaderView({ first }: { first: Section }) {
   };
 
   return (
-    <div ref={scroller} className="flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto">
+    <div ref={scroller} className="flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto bg-paper-2">
       {panes.map((id, i) => (
         <Pane
           key={id}
@@ -84,35 +84,36 @@ function Pane({ id, index, forTarget, onOpen, onClose }: { id: string; index: nu
   return (
     <article
       aria-labelledby={`pane-${index}`}
-      className="relative flex w-[min(760px,100vw)] shrink-0 snap-start flex-col overflow-y-auto border-r border-rule bg-paper"
+      className="relative flex w-[min(760px,100vw)] shrink-0 lg:w-[min(760px,50vw)] snap-start flex-col overflow-y-auto border-r border-rule bg-paper"
     >
-      <header className="sticky top-0 z-10 border-b border-rule bg-paper px-6 py-4 sm:px-8">
+      <header className="sticky top-0 z-10 border-b border-rule bg-paper px-5 py-4 sm:px-8">
+        {forTarget && (
+          <Link href={hrefOf(forTarget)} className="mb-2 inline-flex items-center gap-1.5 rounded-sm text-sm text-ink-3 transition-colors hover:text-ink">
+            <ArrowLeft className="size-3.5" aria-hidden="true" />
+            Back to {nameOf(forTarget)}
+          </Link>
+        )}
         <div className="flex items-start gap-4">
           <div className="min-w-0 flex-1">
-            <p className="text-sm text-ink-3">{versionLabel(n)}{section ? `, ${section.page}` : ''}</p>
-            <h1 id={`pane-${index}`} className="mt-1 text-[clamp(1.75rem,1.3rem+1.4vw,2.5rem)] leading-[1.02]">{n.name}</h1>
+            <h1 id={`pane-${index}`} className="text-[clamp(1.625rem,1.3rem+1vw,2.125rem)] leading-tight tracking-[-0.025em]">{n.name}</h1>
+            <p className="mt-1 truncate text-sm text-ink-3">{versionLabel(n)}{section ? `, from ${section.page}` : ''}</p>
           </div>
           {onClose && (
             <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label={`Close ${n.name}`}><X /></Button>
           )}
         </div>
-        {forTarget && (
-          <Link href={hrefOf(forTarget)} className="mt-2 inline-block text-sm text-ink-2 underline decoration-rule-2 underline-offset-4 hover:decoration-signal">
-            Back to the path to {nameOf(forTarget)}
-          </Link>
-        )}
       </header>
 
-      <div className="grid gap-8 px-6 py-7 sm:px-8">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 px-5 py-7 sm:px-8">
         {prereqs.length > 0 && (
-          <section aria-label="Before this" className="rounded-xl border border-rule bg-paper-2 p-4">
-            <h2 className="font-sans text-sm font-medium tracking-normal text-ink-3">Before this</h2>
-            <ul className="mt-2 grid gap-2">
+          <section aria-labelledby={`first-${index}`} className="rounded-lg border border-rule bg-paper-2 p-4">
+            <h2 id={`first-${index}`} className="text-sm font-medium text-ink-2">Learn first</h2>
+            <ul className="mt-2 grid gap-2.5">
               {prereqs.map(e => (
                 <li key={e.to}>
-                  <button type="button" onClick={() => onOpen(e.to)} className="group flex items-center gap-2 text-left font-medium hover:text-ink">
+                  <button type="button" onClick={() => onOpen(e.to)} className="group flex items-center gap-2 rounded-sm text-left font-medium">
                     <StateGlyph state={knownAll.has(e.to) ? 'known' : 'missing'} />
-                    <span className="underline decoration-rule-2 underline-offset-4 group-hover:decoration-signal">{nameOf(e.to)}</span>
+                    <span className="underline decoration-rule-2 underline-offset-4 transition-colors group-hover:decoration-target">{nameOf(e.to)}</span>
                   </button>
                   {e.why && <p className="mt-0.5 pl-6 text-sm leading-snug text-ink-2">{e.why}</p>}
                 </li>
@@ -134,12 +135,12 @@ function Pane({ id, index, forTarget, onOpen, onClose }: { id: string; index: nu
             }}
           />
         ) : failed ? (
-          <p className="text-ink-2">This section is not available in the reader. <a className="underline" href={n.doc}>Read it on the official site</a>.</p>
+          <p role="alert" className="text-ink-2">This section could not be loaded here. <a className="link" href={n.doc}>Read it on the official site</a>.</p>
         ) : (
-          <div className="grid gap-3" aria-busy="true">{[0, 1, 2, 3].map(i => <div key={i} className="h-5 animate-pulse rounded bg-paper-3" />)}</div>
+          <div className="grid gap-3" aria-busy="true" aria-label="Loading the section">{[0, 1, 2, 3].map(i => <div key={i} className="h-4 animate-pulse rounded bg-paper-3" />)}</div>
         )}
 
-        <section aria-label="Your progress" className="grid gap-4 border-t border-rule pt-6">
+        <section aria-label="Your progress" className="grid gap-5 border-t border-rule pt-6">
           <div className="grid gap-2">
             <p className="text-sm font-medium text-ink-2">How well do you know it?</p>
             <LevelPicker label={`How well do you know ${n.name}?`} value={(levels[id] ?? 0) as Level} onChange={l => changeLevel(id, l)} />
@@ -150,9 +151,10 @@ function Pane({ id, index, forTarget, onOpen, onClose }: { id: string; index: nu
               value={notes[id] ?? ''}
               onChange={e => setNote(id, e.target.value)}
               rows={3}
-              placeholder="What clicked, what to come back to. Saved on this device."
-              className="w-full resize-y rounded-lg border border-rule-2 bg-paper px-3 py-2 text-base text-ink placeholder:text-ink-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              placeholder="What clicked, what to come back to"
+              className="w-full resize-y rounded-md border border-rule-2 bg-paper px-3 py-2 text-base text-ink transition-[border-color] duration-[var(--dur-micro)] placeholder:text-ink-3 hover:border-ink-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             />
+            <span className="text-[0.8125rem] text-ink-3">Saved on this device only.</span>
           </label>
         </section>
 
@@ -161,14 +163,14 @@ function Pane({ id, index, forTarget, onOpen, onClose }: { id: string; index: nu
         {section && (
           <footer className="border-t border-rule pt-4 text-sm text-ink-3">
             <p>
-              From {section.page}, © {section.holder}, {section.license}. Synced {section.syncedAt}. Shown with attribution; the original is the source of truth.
+              From {section.page}, © {section.holder}, {section.license}. Synced {section.syncedAt}. Shown with credit; the original is the source of truth.
             </p>
             <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
-              <a href={section.url} target="_blank" rel="noopener" className="inline-flex items-center gap-1 font-medium text-ink underline decoration-rule-2 underline-offset-4 hover:decoration-signal">
+              <a href={section.url} target="_blank" rel="noopener" className="link inline-flex items-center gap-1 font-medium">
                 Open the original on {shortUrl(section.url).split('/')[0]}
                 <ArrowUpRight className="size-3.5" aria-hidden="true" />
               </a>
-              <Link href={hrefOf(id)} className="font-medium text-ink underline decoration-rule-2 underline-offset-4 hover:decoration-signal">See its path</Link>
+              <Link href={hrefOf(id)} className="link font-medium">See what comes before it</Link>
             </div>
           </footer>
         )}

@@ -1,5 +1,31 @@
 [
  {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "site",
+  "shape": "product site + app screens",
+  "theme": "console",
+  "axes": "light+dark/grotesk-sans/chromatic-amber",
+  "hero": "Stage",
+  "nav": "dense balanced bar with visible search",
+  "footer": "wordmark and licence over two link columns",
+  "imagery": "the product",
+  "photos": 0,
+  "entry": "landing",
+  "sections": [
+   "hero: real path panel",
+   "directory bento",
+   "source quote record",
+   "concept index table",
+   "skills matrix",
+   "open data"
+  ],
+  "signature": "the order to learn any concept, every step citing its official doc",
+  "waived": [],
+  "prompt": "open directory of official docs and the order to learn any concept, enterprise and clean",
+  "date": "2026-11-28"
+ },
+ {
   "mode": "build",
   "scope": "app",
   "shape": "app screen: the climb (map + route)",

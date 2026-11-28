@@ -1,13 +1,15 @@
 'use client';
-// The ⌘K / "/" search: every concept, grouped by the universal skill it implements.
+// The ⌘K / "/" search: every concept (grouped by skill), every doc set, technology, skill and page.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { BookOpen, Compass, HandHelping } from 'lucide-react';
+import { ArrowUpRight, BookOpen, FileText, Flag, HandHelping, Home, Layers, Workflow } from 'lucide-react';
 import {
   Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator,
 } from '@/components/ui/command';
-import { catalog, concepts, hrefOf, techFor, nameOf, plural, skillHref, skills, skillsOf, stepsBefore, techHref, techOf, technologies } from '@/lib/data';
+import { Kbd } from '@/components/ui/kbd';
+import { catalog, concepts, hrefOf, nameOf, skillHref, skills, skillsOf, stepsBefore, techFor, techHref, techOf, technologies } from '@/lib/data';
 import { useStack } from '@/lib/known';
+import { rank } from '@/lib/search';
 
 const Ctx = createContext<{ open: () => void }>({ open: () => {} });
 export const useCommandPalette = () => useContext(Ctx);
@@ -36,7 +38,7 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
     // Your stack first, then everything else.
     const ranked = [...concepts].sort((a, b) => Number(stack.includes(techOf(b.id)?.id ?? '')) - Number(stack.includes(techOf(a.id)?.id ?? '')));
     for (const c of ranked) {
-      const skill = skillsOf(c.id)[0]?.name ?? 'Language basics';
+      const skill = skillsOf(c.id)[0]?.name ?? 'Basics';
       m.set(skill, [...(m.get(skill) ?? []), c]);
     }
     return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0]));
@@ -50,56 +52,63 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
       <CommandDialog
         open={isOpen}
         onOpenChange={setOpen}
-        title="Search concepts"
-        description="Find a concept and see what to learn before it."
-        className="sm:max-w-xl"
+        title="Search"
+        description="Search docs, concepts, skills and pages."
+        className="gap-0 sm:max-w-2xl"
       >
-        <Command>
-        <CommandInput placeholder="Search a concept, e.g. goroutines" />
-        <CommandList>
-          <CommandEmpty>No concept by that name yet. The map grows one verified edge at a time.</CommandEmpty>
-          {groups.map(([skill, items]) => (
-            <CommandGroup key={skill} heading={skill}>
-              {items.map(c => (
+        <Command filter={rank}>
+          <CommandInput placeholder="Search docs, concepts and skills" />
+          <CommandList className="border-t border-rule">
+            <CommandEmpty>Nothing matches yet. Browse the docs directory, or suggest it on GitHub.</CommandEmpty>
+            {groups.map(([skill, items]) => (
+              <CommandGroup key={skill} heading={skill}>
+                {items.map(c => (
+                  <CommandItem key={c.id} value={`${c.name}|${c.id}`} keywords={[...(c.aliases ?? []), c.id]} onSelect={() => go(hrefOf(c.id))} className="gap-3">
+                    <span className="shrink-0 font-medium text-ink">{nameOf(c.id)}</span>
+                    <span className="hidden min-w-0 truncate text-sm text-ink-3 sm:inline">{c.summary}</span>
+                    <span className="num ml-auto shrink-0 text-[0.8125rem] text-ink-3">
+                      {techOf(c.id)?.name}{stepsBefore(c.id) ? `, ${stepsBefore(c.id)} first` : ''}
+                    </span>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            ))}
+            <CommandSeparator />
+            <CommandGroup heading="Official docs">
+              {catalog.map(d => (
                 <CommandItem
-                  key={c.id}
-                  value={`${c.name} ${c.id}`}
-                  keywords={c.aliases}
-                  onSelect={() => go(hrefOf(c.id))}
-                  className="gap-3 py-2"
+                  key={d.id}
+                  value={`${d.name}|doc ${d.id}`}
+                  keywords={[d.category]}
+                  onSelect={() => { const t = techFor(d.id); if (t) go(techHref(t.id)); else { setOpen(false); window.open(d.url, '_blank', 'noopener'); } }}
                 >
-                  <span className="font-medium text-ink">{nameOf(c.id)}</span>
-                  <span className="shrink-0 text-xs text-ink-3">{techOf(c.id)?.name}</span>
-                  <span className="truncate text-ink-3">{c.summary}</span>
-                  <span className="num ml-auto shrink-0 text-xs text-ink-3">{plural(stepsBefore(c.id), 'step')} first</span>
+                  {techFor(d.id) ? <Layers aria-hidden="true" /> : <ArrowUpRight aria-hidden="true" />}
+                  {d.name}
+                  <span className="ml-auto text-[0.8125rem] text-ink-3">{techFor(d.id) ? 'On the map' : d.category}</span>
                 </CommandItem>
               ))}
             </CommandGroup>
-          ))}
-          <CommandSeparator />
-          <CommandGroup heading="Doc sets">
-            {catalog.map(d => (
-              <CommandItem key={d.id} value={`docs ${d.name} ${d.category}`} onSelect={() => { const t = techFor(d.id); if (t) go(techHref(t.id)); else { setOpen(false); window.open(d.url, '_blank', 'noopener'); } }}>
-                {d.name}
-                <span className="ml-auto text-xs text-ink-3">{techFor(d.id) ? 'Mapped' : d.category}</span>
-              </CommandItem>
-            ))}
-          </CommandGroup>
-          <CommandGroup heading="Technologies">
-            {technologies.map(t => <CommandItem key={t.id} value={`technology ${t.name}`} onSelect={() => go(techHref(t.id))}>{t.name}</CommandItem>)}
-          </CommandGroup>
-          <CommandGroup heading="Universal skills">
-            {skills.map(s => <CommandItem key={s.id} value={`skill ${s.name}`} onSelect={() => go(skillHref(s.id))}>{s.name}</CommandItem>)}
-          </CommandGroup>
-          <CommandSeparator />
-          <CommandGroup heading="Pages">
-            <CommandItem value="docs directory every doc set" onSelect={() => go('/docs')}><Compass />Every doc set</CommandItem>
-            <CommandItem value="whole map graph" onSelect={() => go('/map')}><Compass />The whole map</CommandItem>
-            <CommandItem value="explore all concepts" onSelect={() => go('/explore')}><Compass />Explore every concept</CommandItem>
-            <CommandItem value="contribute verify an edge" onSelect={() => go('/contribute')}><HandHelping />Verify an edge</CommandItem>
-            <CommandItem value="home about groundmap" onSelect={() => go('/')}><BookOpen />About Groundmap</CommandItem>
-          </CommandGroup>
-        </CommandList>
+            <CommandGroup heading="Technologies">
+              {technologies.map(t => <CommandItem key={t.id} value={`${t.name}|technology`} keywords={['technology']} onSelect={() => go(techHref(t.id))}><Layers aria-hidden="true" />{t.name}</CommandItem>)}
+            </CommandGroup>
+            <CommandGroup heading="Skills">
+              {skills.map(s => <CommandItem key={s.id} value={`${s.name}|skill`} keywords={['skill']} onSelect={() => go(skillHref(s.id))}><BookOpen aria-hidden="true" />{s.name}</CommandItem>)}
+            </CommandGroup>
+            <CommandSeparator />
+            <CommandGroup heading="Pages">
+              <CommandItem value="Docs directory|page" keywords={['official docs', 'doc sets']} onSelect={() => go('/docs')}><FileText aria-hidden="true" />Docs directory</CommandItem>
+              <CommandItem value="The whole map|page" keywords={['graph']} onSelect={() => go('/map')}><Workflow aria-hidden="true" />The whole map</CommandItem>
+              <CommandItem value="All concepts|page" keywords={['explore']} onSelect={() => go('/explore')}><Layers aria-hidden="true" />All concepts</CommandItem>
+              <CommandItem value="Goals|page" onSelect={() => go('/goals')}><Flag aria-hidden="true" />Goals</CommandItem>
+              <CommandItem value="Check a step|page" keywords={['contribute']} onSelect={() => go('/contribute')}><HandHelping aria-hidden="true" />Check a step</CommandItem>
+              <CommandItem value="Home|page" keywords={['groundmap']} onSelect={() => go('/')}><Home aria-hidden="true" />Home</CommandItem>
+            </CommandGroup>
+          </CommandList>
+          <div className="hidden items-center gap-4 border-t border-rule bg-paper-2 px-4 py-2.5 text-[0.8125rem] text-ink-3 sm:flex">
+            <span className="flex items-center gap-1.5"><Kbd>↑</Kbd><Kbd>↓</Kbd>to move</span>
+            <span className="flex items-center gap-1.5"><Kbd>Enter</Kbd>to open</span>
+            <span className="flex items-center gap-1.5"><Kbd>Esc</Kbd>to close</span>
+          </div>
         </Command>
       </CommandDialog>
     </Ctx.Provider>

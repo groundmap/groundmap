@@ -2,26 +2,26 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
-// Groundmap buttons: one filled primary (overprint magenta), quiet outline and ghost secondaries.
+// One ink-filled primary per screen; outline and ghost for everything else.
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent font-medium whitespace-nowrap select-none outline-none transition-[background-color,border-color,color,translate] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:not-aria-[haspopup]:translate-y-px disabled:cursor-not-allowed disabled:opacity-55 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center gap-2 rounded-md border font-medium whitespace-nowrap select-none outline-none transition-[background-color,border-color,color] duration-[var(--dur-micro)] ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-55 aria-busy:cursor-progress aria-busy:opacity-75 aria-invalid:border-bad [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-signal text-signal-ink hover:bg-signal-edge active:bg-signal-edge",
-        outline: "border-ink-3/70 bg-paper text-ink hover:border-ink-2 hover:bg-paper-2 active:bg-paper-3 aria-expanded:bg-paper-2",
-        secondary: "bg-paper-2 text-ink hover:bg-paper-3 active:bg-rule",
-        ghost: "text-ink-2 hover:bg-paper-2 hover:text-ink active:bg-paper-3 aria-expanded:bg-paper-2",
-        destructive: "bg-destructive text-paper hover:opacity-90",
-        link: "text-ink underline decoration-rule-2 underline-offset-4 hover:decoration-signal",
+        default: "border-transparent bg-ink text-paper hover:bg-primary-hover active:bg-ink-2",
+        outline: "border-rule-2 bg-paper text-ink hover:border-ink-3 hover:bg-paper-2 active:bg-paper-3 aria-expanded:bg-paper-2 aria-pressed:border-ink aria-pressed:bg-paper-3",
+        secondary: "border-transparent bg-paper-3 text-ink hover:bg-rule active:bg-rule-2",
+        ghost: "border-transparent text-ink-2 hover:bg-paper-3 hover:text-ink active:bg-rule aria-expanded:bg-paper-3",
+        destructive: "border-transparent bg-bad text-paper hover:opacity-90",
+        link: "h-auto! border-transparent px-0! text-ink underline decoration-rule-2 underline-offset-4 hover:decoration-target",
       },
       size: {
         default: "h-10 px-4 text-[0.9375rem]",
         sm: "h-8 px-3 text-sm",
-        lg: "h-12 px-5 text-base",
+        lg: "h-11 px-5 text-[0.9375rem]",
         icon: "size-10",
         "icon-sm": "size-8",
-        "icon-xs": "size-6 rounded-md",
+        "icon-xs": "size-6 rounded-sm",
       },
     },
     defaultVariants: {

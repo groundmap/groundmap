@@ -18,7 +18,7 @@ export function LevelPicker({
       role="radiogroup"
       aria-label={label}
       aria-disabled={disabled || undefined}
-      className={cn('grid gap-0.5 rounded-lg border border-rule-2 bg-paper-2 p-0.5', compact ? 'w-fit grid-cols-4' : 'grid-cols-2', className)}
+      className={cn('grid gap-0.5 rounded-md border border-rule bg-paper-2 p-0.5', compact ? 'w-full grid-cols-2 sm:w-fit sm:grid-cols-4' : 'grid-cols-2', className)}
     >
       {LEVELS.map((l, i) => {
         const checked = l.value === value;
@@ -38,14 +38,14 @@ export function LevelPicker({
               if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); move(i, -1); }
             }}
             className={cn(
-              'rounded-md px-2 text-center font-medium whitespace-nowrap text-ink-3 transition-[background-color,color] duration-150 hover:bg-paper hover:text-ink active:bg-paper-3 disabled:cursor-not-allowed disabled:opacity-55',
-              compact ? 'h-8 text-xs' : 'h-10 text-sm',
+              'rounded-[5px] px-2 text-center font-medium whitespace-nowrap text-ink-3 transition-[background-color,color,box-shadow] duration-[var(--dur-micro)] ease-out hover:bg-paper hover:text-ink active:bg-paper-3 disabled:cursor-not-allowed disabled:opacity-55',
+              compact ? 'h-7 text-[0.8125rem]' : 'h-9 text-sm',
               checked && l.value >= 2 && 'bg-known text-paper hover:bg-known hover:text-paper',
-              checked && l.value === 1 && 'bg-known-wash text-known-ink ring-1 ring-known ring-inset hover:bg-known-wash',
-              checked && l.value === 0 && 'bg-paper text-ink shadow-[0_1px_2px_var(--rule-2)] hover:bg-paper',
+              checked && l.value === 1 && 'bg-known-soft text-known-ink shadow-[inset_0_0_0_1px_var(--known)] hover:bg-known-soft hover:text-known-ink',
+              checked && l.value === 0 && 'bg-paper text-ink shadow-[0_0_0_1px_var(--rule-2)] hover:bg-paper',
             )}
           >
-            {compact ? ['New', 'Read', 'Explain', 'Used'][i] : l.label}
+            {compact ? ['New', 'Read it', 'Can explain', 'Used it'][i] : l.label}
           </button>
         );
       })}
