@@ -4,7 +4,7 @@
 import { memo, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
-  Background, BackgroundVariant, Controls, Handle, MiniMap, Panel, Position, ReactFlow, ReactFlowProvider, useReactFlow,
+  Background, BackgroundVariant, Controls, Handle, Panel, Position, ReactFlow, ReactFlowProvider, useReactFlow,
   type Edge as FlowEdge, type Node as FlowNode, type NodeProps,
 } from '@xyflow/react';
 import '@xyflow/react/dist/base.css';
@@ -46,7 +46,11 @@ const MapCard = memo(function MapCard({ data }: NodeProps<MapNode>) {
     </div>
   );
 });
-const nodeTypes = { map: MapCard };
+type HeadingNode = FlowNode<{ label: string }, 'heading'>;
+const ColumnHeading = memo(function ColumnHeading({ data }: NodeProps<HeadingNode>) {
+  return <div className="pointer-events-none flex items-end border-b border-rule-2 pb-1.5 text-sm font-medium text-ink-2" style={{ width: NODE_W, height: NODE_H / 2 }}>{data.label}</div>;
+});
+const nodeTypes = { map: MapCard, heading: ColumnHeading };
 
 const COL = NODE_W + 110;
 const ROW = NODE_H + 26;
@@ -63,6 +67,14 @@ function useLayout() {
       ...column(skills.map(s => s.id), COL),
       ...[...conceptLay.placed].map(([id, p]) => [id, { x: 2 * COL + p.layer * COL, y: p.y }] as const),
     ]);
+    // Column headings, so the layout reads at a glance: goals, skills, then concepts by stage.
+    const stageCount = Math.max(...[...conceptLay.placed.values()].map(p => p.layer)) + 1;
+    const top = Math.min(...[...pos.values()].map(p => p.y)) - ROW;
+    const headings = [
+      { id: 'heading:goals', label: 'Goals', x: 0 },
+      { id: 'heading:skills', label: 'Skills', x: COL },
+      ...Array.from({ length: stageCount }, (_, i) => ({ id: `heading:stage-${i}`, label: i === 0 ? 'Stage 1: start here' : `Stage ${i + 1}`, x: 2 * COL + i * COL })),
+    ].map(h => ({ ...h, y: top }));
     // Every edge runs from what sits on the left (goal, skill, what to learn first) to what builds on it.
     const edges: FlowEdge[] = graph.edges
       .filter(e => pos.has(e.from) && pos.has(e.to) && (e.type === 'requires' || e.type === 'implements' || (e.type === 'part_of' && node(e.to)?.type === 'goal')))
@@ -73,7 +85,7 @@ function useLayout() {
         focusable: false,
         style: { stroke: e.type === 'requires' ? 'var(--ink-3)' : 'var(--rule-2)', strokeDasharray: e.type === 'requires' ? undefined : '4 5', opacity: 0.8 },
       }));
-    return { pos, edges };
+    return { pos, edges, headings };
   }, []);
 }
 
@@ -88,7 +100,7 @@ export function MapExplorer() {
 }
 
 function Explorer() {
-  const { pos, edges } = useLayout();
+  const { pos, edges, headings } = useLayout();
   const known = useKnown();
   const knownAll = useMemo(() => closureOf(known), [known]);
   const [chosen, setChosen] = useState<string | null>(null);
@@ -96,7 +108,11 @@ function Explorer() {
   const { setCenter } = useReactFlow();
   const near = chosen ? neighbours(chosen) : null;
 
-  const nodes: MapNode[] = [...pos].map(([id, p]) => {
+  const headingNodes: HeadingNode[] = headings.map(h => ({
+    id: h.id, type: 'heading', position: { x: h.x, y: h.y }, draggable: false, connectable: false, selectable: false, focusable: false,
+    data: { label: h.label },
+  }));
+  const nodes: (MapNode | HeadingNode)[] = [...headingNodes, ...[...pos].map(([id, p]): MapNode => {
     const n = node(id)!;
     const kind = n.type as Kind;
     return {
@@ -107,8 +123,12 @@ function Explorer() {
         sub: kind === 'concept' ? techOf(id)?.name : KIND_LABEL[kind],
       },
     };
-  });
-  const shownEdges = near ? edges.map(e => ({ ...e, hidden: !(near.has(e.source) && near.has(e.target)) })) : edges;
+  })];
+  // Calm by default: only "learn first" lines. Skill and goal links appear around what you select.
+  const shownEdges = edges.map(e => ({
+    ...e,
+    hidden: near ? !(near.has(e.source) && near.has(e.target)) : !e.id.startsWith('requires:'),
+  }));
 
   const matches = q.trim() ? [...pos.keys()].filter(id => node(id)!.name.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 6) : [];
   const fly = (id: string) => {
@@ -124,7 +144,7 @@ function Explorer() {
       nodes={nodes}
       edges={shownEdges}
       nodeTypes={nodeTypes}
-      onNodeClick={(_, n) => setChosen(n.id === chosen ? null : n.id)}
+      onNodeClick={(_, n) => { if (n.type === 'map') setChosen(n.id === chosen ? null : n.id); }}
       onPaneClick={() => setChosen(null)}
       nodesDraggable={false}
       nodesConnectable={false}
@@ -189,10 +209,9 @@ function Explorer() {
         <span className="flex items-center gap-1.5"><span className="size-3 rounded-sm border border-rule-2 bg-paper" />Concept</span>
         <span className="flex items-center gap-1.5"><span className="size-3 rounded-sm border border-known/50 bg-known-soft" />Known to you</span>
         <span className="flex items-center gap-1.5"><span className="w-4 border-t-[1.5px] border-ink-3" />Learn first</span>
-        <span className="flex items-center gap-1.5"><span className="w-4 border-t-[1.5px] border-dashed border-ink-3" />Part of</span>
+        <span>Select anything to see what it connects to</span>
       </Panel>
       <Controls showInteractive={false} position="bottom-left" />
-      <MiniMap position="bottom-left" pannable zoomable className="!left-12 hidden sm:block" nodeColor="var(--rule-2)" maskColor="var(--paper-2)" />
     </ReactFlow>
   );
 }

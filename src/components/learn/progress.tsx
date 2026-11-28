@@ -21,9 +21,8 @@ export function usePathProgress(id: string) {
 export function ContinueLink({ fallbackId, fallbackLabel, className }: { fallbackId: string; fallbackLabel: string; className?: string }) {
   const recent = useRecent();
   const last = recent[0]?.id && node(recent[0].id) ? recent[0].id : null;
-  const p = usePathProgress(last ?? fallbackId);
   if (!last) return <Link href={hrefOf(fallbackId)} className={className}>{fallbackLabel}</Link>;
-  return <Link href={hrefOf(last)} className={className}>Continue {nameOf(last)} ({p.known} of {p.total} known)</Link>;
+  return <Link href={hrefOf(last)} className={className}>Pick up where you left off: {nameOf(last)}</Link>;
 }
 
 /** "Continue learning": the last few concepts you looked at, with where you stand on each. */

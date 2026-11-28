@@ -2,10 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowUpRight } from 'lucide-react';
-import { ConceptTable } from '@/components/concept-table';
+import { StageBoard } from '@/components/learn/stage-board';
 import { SearchButton } from '@/components/search-button';
+import { buttonVariants } from '@/components/ui/button';
 import {
-  conceptsOf, edgesTo, goalHref, goalsOf, graph, hrefOf, node, plural, shortUrl, skillHref, skills, skillsOf, slugOf, stepsBefore, technologies,
+  conceptsOf, edgesTo, goalHref, goalsOf, graph, hrefOf, node, plural, shortUrl, skillHref, skills, skillsOf, slugOf, technologies,
 } from '@/lib/data';
 
 type Params = { tech: string };
@@ -19,7 +20,7 @@ export function generateStaticParams(): Params[] {
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const t = node(`tech/${(await params).tech}`);
   if (!t) return {};
-  return { title: t.name, description: `${plural(conceptsOf(t.id).length, 'concept')} in ${t.name}, each with what to learn first and a link to the official docs.` };
+  return { title: t.name, description: `${plural(conceptsOf(t.id).length, 'concept')} in ${t.name}, in the order to learn them, each linked to the official docs.` };
 }
 
 export default async function TechPage({ params }: { params: Promise<Params> }) {
@@ -27,14 +28,15 @@ export default async function TechPage({ params }: { params: Promise<Params> }) 
   if (!t || t.type !== 'technology') notFound();
   const items = conceptsOf(t.id);
   const ids = new Set(items.map(c => c.id));
-  const foundations = items.filter(c => stepsBefore(c.id) === 0);
   const requires = graph.edges.filter(e => e.type === 'requires' && ids.has(e.from));
   const verified = requires.filter(e => e.status === 'verified').length;
-  const bySkill = skills
-    .map(s => ({ skill: s, items: edgesTo(s.id, 'implements').map(e => e.from).filter(id => ids.has(id)).map(id => node(id)!) }))
-    .filter(g => g.items.length);
-  const unskilled = items.filter(c => !skillsOf(c.id).length);
-  const goalIds = [...new Set(bySkill.flatMap(g => goalsOf(g.skill.id)))];
+  const topics = [
+    ...skills
+      .map(s => ({ id: s.id, name: s.name, summary: s.summary, items: edgesTo(s.id, 'implements').map(e => e.from).filter(id => ids.has(id)) }))
+      .filter(g => g.items.length),
+    { id: '', name: `${t.name} basics`, summary: 'Building blocks that are not part of a shared skill yet.', items: items.filter(c => !skillsOf(c.id).length).map(c => c.id) },
+  ].filter(g => g.items.length);
+  const goalIds = [...new Set(topics.flatMap(g => (g.id ? goalsOf(g.id) : [])))];
 
   return (
     <div className="wrap py-12 sm:py-16">
@@ -42,67 +44,56 @@ export default async function TechPage({ params }: { params: Promise<Params> }) 
         <div>
           <h1 className="text-h1">{t.name}</h1>
           <p className="mt-3 max-w-[52ch] text-lead text-ink-2">{t.summary}</p>
-          <div className="mt-6"><SearchButton label={`Search ${t.name}`} variant="outline" /></div>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <SearchButton label={`Search ${t.name}`} />
+            {t.doc && (
+              <a href={t.doc} target="_blank" rel="noopener" className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+                <ArrowUpRight aria-hidden="true" />
+                Official docs
+              </a>
+            )}
+          </div>
         </div>
         <dl className="grid grid-cols-2 overflow-clip rounded-xl border border-rule bg-paper">
-          <div className="border-r border-b border-rule p-4">
-            <dt className="text-sm text-ink-3">Concepts</dt>
+          <div className="border-r border-rule p-4">
+            <dt className="text-sm text-ink-3">Concepts on the map</dt>
             <dd className="num mt-1 text-[1.75rem] leading-none font-medium tracking-[-0.02em]">{items.length}</dd>
           </div>
-          <div className="border-b border-rule p-4">
+          <div className="p-4">
             <dt className="text-sm text-ink-3">Steps checked by a person</dt>
             <dd className="num mt-1 text-[1.75rem] leading-none font-medium tracking-[-0.02em]">{verified}<span className="text-ink-3"> of {requires.length}</span></dd>
           </div>
-          {t.doc && (
-            <div className="col-span-2 p-4">
-              <dt className="text-sm text-ink-3">Official docs</dt>
-              <dd className="mt-1 min-w-0">
-                <a href={t.doc} className="inline-flex max-w-full items-center gap-1 font-mono text-sm text-ink transition-colors hover:text-target">
-                  <span className="truncate">{shortUrl(t.doc)}</span>
-                  <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
-                </a>
-              </dd>
-            </div>
-          )}
+          {t.doc && <p className="col-span-2 truncate border-t border-rule px-4 py-2.5 font-mono text-[0.8125rem] text-ink-3">{shortUrl(t.doc)}</p>}
         </dl>
       </div>
 
-      {foundations.length > 0 && (
-        <section aria-labelledby="foundations" className="mt-14">
-          <h2 id="foundations" className="text-h3">Start here</h2>
-          <p className="mt-1.5 max-w-[60ch] text-[0.9375rem] text-ink-3">Nothing to learn before these. Every other {t.name} concept builds on them.</p>
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {foundations.map(c => (
-              <li key={c.id}>
-                <Link href={hrefOf(c.id)} className="inline-flex h-9 items-center rounded-md border border-rule-2 bg-paper px-3 font-medium transition-colors hover:border-ink-3 hover:bg-paper-2 active:bg-paper-3">{c.name}</Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <section aria-labelledby="order" className="mt-14">
+        <h2 id="order" className="text-h2">Learning order</h2>
+        <div className="mt-3">
+          <StageBoard ids={items.map(c => c.id)} />
+        </div>
+      </section>
 
-      <div className="mt-14 grid gap-12">
-        {bySkill.map(g => (
-          <section key={g.skill.id} aria-labelledby={`k-${slugOf(g.skill.id)}`} className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)] lg:gap-10">
-            <div>
-              <h2 id={`k-${slugOf(g.skill.id)}`} className="text-h3">
-                <Link href={skillHref(g.skill.id)} className="rounded-sm hover:underline hover:decoration-target hover:underline-offset-4">{g.skill.name}</Link>
-              </h2>
-              <p className="mt-1.5 max-w-[32ch] text-[0.9375rem] text-ink-3">{g.skill.summary}</p>
-            </div>
-            <ConceptTable items={g.items} />
-          </section>
-        ))}
-        {unskilled.length > 0 && (
-          <section aria-labelledby="basics" className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)] lg:gap-10">
-            <div>
-              <h2 id="basics" className="text-h3">{t.name} basics</h2>
-              <p className="mt-1.5 max-w-[32ch] text-[0.9375rem] text-ink-3">Building blocks that are not part of a skill yet.</p>
-            </div>
-            <ConceptTable items={unskilled} />
-          </section>
-        )}
-      </div>
+      <section aria-labelledby="topics" className="mt-16">
+        <h2 id="topics" className="text-h2">By topic</h2>
+        <ul className="mt-6 grid gap-px overflow-clip rounded-xl border border-rule bg-rule md:grid-cols-2 lg:grid-cols-3">
+          {topics.map(g => (
+            <li key={g.name} className="bg-paper p-5">
+              <h3 className="text-[1.0625rem] font-medium tracking-[-0.01em]">
+                {g.id ? <Link href={skillHref(g.id)} className="rounded-sm hover:underline hover:decoration-target hover:underline-offset-4">{g.name}</Link> : g.name}
+              </h3>
+              <p className="mt-1 text-sm text-ink-3">{g.summary}</p>
+              <ul className="mt-3 flex flex-wrap gap-1.5">
+                {g.items.map(id => (
+                  <li key={id}>
+                    <Link href={hrefOf(id)} className="inline-flex h-7 items-center rounded-md border border-rule-2 bg-paper px-2 text-sm transition-colors hover:border-ink-3 hover:bg-paper-2 active:bg-paper-3">{node(id)?.name}</Link>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {goalIds.length > 0 && (
         <p className="mt-14 border-t border-rule pt-6 text-[0.9375rem] text-ink-2">

@@ -1,72 +1,147 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
+import { HeroSearch } from '@/components/hero-search';
 import { PathFigure } from '@/components/path/path-figure';
 import { StateGlyph } from '@/components/path/state-glyph';
-import { SearchButton } from '@/components/search-button';
 import { ContinueLink } from '@/components/learn/progress';
 import { REPO } from '@/lib/utils';
 import { buttonVariants } from '@/components/ui/button';
-import { Tag } from '@/components/ui/tag';
-import {
-  catalog, concepts, docCategories, graph, hrefOf, nameOf, plural, shortUrl, skillsOf, stats, stepsBefore, surveyedTechs, techOf,
-} from '@/lib/data';
+import { catalog, concepts, docCategories, graph, hrefOf, nameOf, plural, shortUrl, stats, stepsBefore, surveyedTechs, techOf } from '@/lib/data';
 
-const HERO_TARGET = 'go/database-sql';
-const HERO_KNOWN = ['go/closures'];
-const EVIDENCE_EDGE = graph.edges.find(e => e.from === 'go/goroutines' && e.to === 'go/closures')!;
-const INDEX = ['go/channels', 'go/http-server', 'go/database-sql', 'go/generics', 'go/errors', 'go/context', 'go/interfaces', 'go/select'];
+// One worked example for "how it works". Channels exist in many languages; the map that has them today is Go's.
+const EXAMPLE = 'go/channels';
+const EXAMPLE_EDGE = graph.edges.find(e => e.from === 'go/goroutines' && e.to === 'go/closures')!;
+
+const WHY = [
+  { pain: 'Search results mix official docs with old blog posts.', fix: 'One directory of official docs only, each linked to its source.' },
+  { pain: 'Docs assume you already know the basics.', fix: 'Every concept shows what to learn first, in order.' },
+  { pain: 'Tutorials go out of date.', fix: 'Each step quotes the official docs, and people check it.' },
+  { pain: 'You lose your place across tabs.', fix: 'Mark what you know. Your progress stays on your device.' },
+];
+
+const USES = [
+  { title: 'Stuck on something at work', text: 'Find the concept, learn the few things it depends on, and get back to the task.', href: '/docs', link: 'Search the docs' },
+  { title: 'Learning a new stack', text: 'Pick a goal, like backend development, and work through it one skill at a time.', href: '/goals', link: 'See the goals' },
+  { title: 'Switching languages', text: 'Skills like concurrency are described once and linked to each language’s version.', href: '/explore', link: 'Browse skills' },
+  { title: 'Helping a teammate', text: 'Share a link that shows what they already know and what to learn next.', href: hrefOf(EXAMPLE), link: 'Try it on an example' },
+];
 
 export default function Home() {
-  const heroSteps = stepsBefore(HERO_TARGET);
   return (
     <>
-      {/* Hero: what it is and the one action, over the product itself, a real path from the graph. */}
+      {/* Hero: what Groundmap is, and the search itself, so the first thing a visitor does is use it. */}
       <section aria-labelledby="hero-title" className="border-b border-rule">
-        <div className="wrap grid gap-x-16 gap-y-6 pt-14 pb-10 sm:pt-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
-          <h1 id="hero-title" className="max-w-[13ch] text-display">Find the docs. Know what comes first.</h1>
-          <div className="lg:pb-1.5">
-            <p className="max-w-[40ch] text-lead text-ink-2">
-              Official docs for every technology, and the order to learn any concept.
+        <div className="wrap grid gap-x-16 gap-y-10 py-14 sm:py-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:items-center lg:py-24">
+          <div>
+            <h1 id="hero-title" className="max-w-[12ch] text-display">Get unstuck with the official docs.</h1>
+            <p className="mt-5 max-w-[38ch] text-lead text-ink-2">
+              Find any technology’s official docs, and what to learn before any concept.
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <SearchButton />
-              <Link href="/docs" className={buttonVariants({ variant: 'outline', size: 'lg' })}>Browse the docs</Link>
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.9375rem]">
+              <Link href="/docs" className="link font-medium">Browse all {catalog.length} doc sets</Link>
+              <ContinueLink fallbackId={EXAMPLE} fallbackLabel="See how a learning map works" className="link text-ink-2" />
             </div>
-            <ContinueLink fallbackId={HERO_TARGET} fallbackLabel={`See an example: what to learn before ${nameOf(HERO_TARGET)}`} className="link mt-4 inline-block text-sm text-ink-2" />
           </div>
+          <HeroSearch />
         </div>
-        <div className="wrap pb-14 sm:pb-20">
+      </section>
+
+      {/* Why it exists: the problem in the reader's words, next to what Groundmap does about it. */}
+      <section aria-labelledby="why-title" className="wrap py-20 lg:py-28">
+        <h2 id="why-title" className="text-h2">Why Groundmap</h2>
+        <div className="mt-8 overflow-clip rounded-xl border border-rule bg-paper">
+          <table className="w-full table-fixed border-collapse text-left">
+            <thead className="border-b border-rule bg-paper-2 text-[0.8125rem] text-ink-3">
+              <tr>
+                <th scope="col" className="px-5 py-2.5 font-medium">Learning from docs today</th>
+                <th scope="col" className="px-5 py-2.5 font-medium">With Groundmap</th>
+              </tr>
+            </thead>
+            <tbody>
+              {WHY.map(r => (
+                <tr key={r.fix} className="border-b border-rule align-top last:border-b-0">
+                  <td className="px-5 py-4 text-ink-2">{r.pain}</td>
+                  <td className="px-5 py-4 font-medium">{r.fix}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* How it works: three steps beside one real example, drawn from the data. */}
+      <section aria-labelledby="how-title" className="border-y border-rule bg-paper-2">
+        <div className="wrap grid gap-12 py-20 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:py-28">
+          <div>
+            <h2 id="how-title" className="text-h2">Search, see the order, read the docs</h2>
+            <ol className="mt-8 grid gap-6">
+              {[
+                ['Search what you are stuck on', 'A technology, or a concept like channels or database connections.'],
+                ['See what to learn first', 'The concepts it builds on, in order, with the one to start with.'],
+                ['Read the official docs', 'Each step opens its source. Mark what you know, and the path updates.'],
+              ].map(([title, text], i) => (
+                <li key={title} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3">
+                  <span className="num pt-0.5 font-mono text-sm text-ink-3">{i + 1}</span>
+                  <div>
+                    <h3 className="text-[1.0625rem] font-medium tracking-[-0.01em]">{title}</h3>
+                    <p className="mt-1 text-[0.9375rem] text-ink-2">{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
           <figure className="overflow-clip rounded-xl border border-rule bg-paper">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule px-4 py-3 sm:px-5">
               <p className="text-[0.9375rem]">
-                <span className="font-medium">What to learn before {nameOf(HERO_TARGET)}</span>
-                <span className="text-ink-3"> in {techOf(HERO_TARGET)?.name}, {plural(heroSteps, 'step')}</span>
+                <span className="font-medium">What to learn before {nameOf(EXAMPLE)}</span>
+                <span className="text-ink-3"> ({plural(stepsBefore(EXAMPLE), 'step')}, an example from {techOf(EXAMPLE)?.name})</span>
               </p>
-              <Link href={hrefOf(HERO_TARGET)} className="link text-sm font-medium">Open {nameOf(HERO_TARGET)}</Link>
+              <Link href={hrefOf(EXAMPLE)} className="link text-sm font-medium">Open {nameOf(EXAMPLE)}</Link>
             </div>
-            <div className="bg-paper-2 bg-[radial-gradient(var(--rule-2)_1px,transparent_1px)] [background-size:20px_20px] px-2 py-4 sm:px-6 sm:py-8">
-              <PathFigure target={HERO_TARGET} known={HERO_KNOWN} className="hidden sm:block" />
-              <PathFigure target={HERO_TARGET} known={HERO_KNOWN} vertical className="mx-auto max-w-sm sm:hidden" />
+            <div className="bg-paper-2 bg-[radial-gradient(var(--rule-2)_1px,transparent_1px)] [background-size:20px_20px] px-3 py-5 sm:px-6 sm:py-6">
+              <PathFigure target={EXAMPLE} className="hidden sm:block" />
+              <PathFigure target={EXAMPLE} vertical className="mx-auto max-w-xs sm:hidden" />
             </div>
-            <figcaption className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-rule px-4 py-3 text-[0.8125rem] text-ink-3 sm:px-5">
-              <span className="flex items-center gap-1.5"><StateGlyph state="known" className="size-3.5" />Known</span>
-              <span className="flex items-center gap-1.5"><StateGlyph state="missing" className="size-3.5" />To learn</span>
-              <span className="flex items-center gap-1.5"><span className="size-3 rounded-sm border-[1.5px] border-learn bg-learn-soft" />Start here</span>
-              <span className="flex items-center gap-1.5"><StateGlyph state="target" className="size-3.5" />The concept you picked</span>
-              <span className="sm:ml-auto">On the page itself, each step opens its official doc.</span>
+            <figcaption className="grid gap-2 border-t border-rule px-4 py-4 sm:px-5">
+              <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.8125rem] text-ink-3">
+                <span className="flex items-center gap-1.5"><StateGlyph state="missing" className="size-3.5" />To learn</span>
+                <span className="flex items-center gap-1.5"><span className="size-3 rounded-sm border-[1.5px] border-learn bg-learn-soft" />Start here</span>
+                <span className="flex items-center gap-1.5"><StateGlyph state="target" className="size-3.5" />What you searched for</span>
+              </p>
+              <p className="text-[0.9375rem] text-ink-2">
+                Why {nameOf(EXAMPLE_EDGE.to)} comes before {nameOf(EXAMPLE_EDGE.from)}, in the official docs: <span className="text-ink">“{EXAMPLE_EDGE.evidence!.quote}”</span>
+              </p>
+              <a href={EXAMPLE_EDGE.evidence!.url} className="inline-flex w-fit items-center gap-1 font-mono text-[0.8125rem] text-ink-3 transition-colors hover:text-ink">
+                {shortUrl(EXAMPLE_EDGE.evidence!.url)}
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              </a>
             </figcaption>
           </figure>
         </div>
       </section>
 
-      {/* The directory: every field, cut from one surface. */}
-      <section aria-labelledby="directory-title" className="border-b border-rule bg-paper-2">
+      {/* Who it is for: four real situations, each pointing at the part of the product that serves it. */}
+      <section aria-labelledby="who-title" className="wrap py-20 lg:py-28">
+        <h2 id="who-title" className="text-h2">Built for the moment you get stuck</h2>
+        <ul className="mt-8 grid gap-px overflow-clip rounded-xl border border-rule bg-rule sm:grid-cols-2">
+          {USES.map(u => (
+            <li key={u.title} className="flex flex-col bg-paper p-6">
+              <h3 className="text-[1.1875rem] font-medium tracking-[-0.012em]">{u.title}</h3>
+              <p className="mt-1.5 max-w-[46ch] flex-1 text-[0.9375rem] text-ink-2">{u.text}</p>
+              <Link href={u.href} className="link mt-4 w-fit text-sm font-medium">{u.link}</Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Coverage: every field in the directory, and an honest line on what has a learning map. */}
+      <section aria-labelledby="coverage-title" className="border-y border-rule bg-paper-2">
         <div className="wrap py-20 lg:py-28">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
-              <h2 id="directory-title" className="text-h2">Every official doc, in one place</h2>
-              <p className="mt-3 max-w-[48ch] text-lead text-ink-2">
-                {plural(catalog.length, 'doc set')} across {docCategories.length} fields, each linked straight to its source.
+              <h2 id="coverage-title" className="text-h2">{catalog.length} official doc sets, {docCategories.length} fields</h2>
+              <p className="mt-3 max-w-[58ch] text-[1.0625rem] text-ink-2">
+                Every set links straight to its source. Learning maps so far: {surveyedTechs()}, with {plural(concepts.length, 'concept')}. The community adds more.
               </p>
             </div>
             <Link href="/docs" className={buttonVariants({ variant: 'outline' })}>Browse the directory</Link>
@@ -85,113 +160,39 @@ export default function Home() {
               );
             })}
             <li className="flex items-end bg-paper p-5">
-              <Link href="/docs" className="link text-sm font-medium">Search all {catalog.length}</Link>
+              <Link href="/contribute#add-a-technology" className="link text-sm font-medium">Suggest a technology</Link>
             </li>
           </ul>
         </div>
       </section>
 
-      {/* The source: one real step and the sentence in the official docs that backs it. */}
-      <section aria-labelledby="source-title" className="wrap grid gap-12 py-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:py-28">
-        <div>
-          <h2 id="source-title" className="text-h2">Every step links to its source</h2>
-          <p className="mt-3 max-w-[42ch] text-lead text-ink-2">
-            Each “learn this first” comes with a quote from the official docs. A person checks it against the source; until then it is marked Not yet checked.
-          </p>
-          <p className="num mt-6 text-[0.9375rem] text-ink-3">
-            {plural(stats.quotes, 'quote')} from {plural(stats.pages, 'official page')}, checked against the live docs every week.
-          </p>
-        </div>
-        <figure className="overflow-clip rounded-xl border border-rule bg-paper">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-rule px-5 py-3.5 text-[0.9375rem]">
-            <span className="font-medium">{nameOf(EVIDENCE_EDGE.to)}</span>
-            <span className="text-ink-3">before</span>
-            <span className="font-medium">{nameOf(EVIDENCE_EDGE.from)}</span>
-            <span className="ml-auto">{EVIDENCE_EDGE.status === 'verified' ? <Tag tone="known">Checked by a person</Tag> : <Tag tone="draft">Not yet checked</Tag>}</span>
-          </div>
-          <blockquote className="px-5 py-6 text-[clamp(1.25rem,1.05rem+0.7vw,1.625rem)] leading-snug tracking-[-0.015em] text-ink sm:px-6 sm:py-8">
-            “{EVIDENCE_EDGE.evidence!.quote}”
-          </blockquote>
-          <figcaption className="grid gap-1 border-t border-rule bg-paper-2 px-5 py-3.5 text-sm sm:px-6">
-            {EVIDENCE_EDGE.why && <span className="text-ink-2">{EVIDENCE_EDGE.why}</span>}
-            <a href={EVIDENCE_EDGE.evidence!.url} className="inline-flex w-fit items-center gap-1 font-mono text-[0.8125rem] text-ink-3 transition-colors hover:text-ink">
-              {shortUrl(EVIDENCE_EDGE.evidence!.url)}
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
-            </a>
-          </figcaption>
-        </figure>
-      </section>
-
-      {/* An index of real concepts. */}
-      <section aria-labelledby="index-title" className="wrap pb-20 lg:pb-28">
-        <div className="flex flex-wrap items-end justify-between gap-6">
+      {/* Trust: open data, official sources, reviewed in public. */}
+      <section aria-labelledby="open-title" className="wrap py-20 lg:py-28">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
           <div>
-            <h2 id="index-title" className="text-h2">Start from any concept</h2>
-            <p className="mt-3 max-w-[56ch] text-[1.0625rem] text-ink-2">
-              Each concept belongs to a skill, like concurrency, that is described once and linked to how every technology does it. On the map so far: {surveyedTechs()}.
+            <h2 id="open-title" className="text-h2">Open data, reviewed in public</h2>
+            <p className="mt-3 max-w-[46ch] text-lead text-ink-2">
+              The whole map is plain text on GitHub. Anyone can check a step against the docs, and a merged pull request makes it count.
             </p>
           </div>
-          <span className="flex flex-wrap gap-x-5 gap-y-1 text-[0.9375rem]">
-            <Link href="/map" className="link font-medium">See the whole map</Link>
-            <Link href="/explore" className="link font-medium">All {concepts.length} concepts</Link>
-          </span>
-        </div>
-        <div className="mt-8 overflow-clip rounded-xl border border-rule">
-          <table className="w-full border-collapse text-left">
-            <thead className="border-b border-rule bg-paper-2 text-[0.8125rem] text-ink-3">
-              <tr>
-                <th scope="col" className="px-4 py-2.5 font-medium">Concept</th>
-                <th scope="col" className="hidden py-2.5 pr-4 font-medium md:table-cell">Skill</th>
-                <th scope="col" className="py-2.5 pr-4 text-right font-medium">Learn first</th>
-              </tr>
-            </thead>
-            <tbody>
-              {INDEX.map(id => (
-                <tr key={id} className="group border-b border-rule transition-colors last:border-b-0 hover:bg-paper-2">
-                  <td className="p-0">
-                    <Link href={hrefOf(id)} className="flex min-h-14 items-center gap-3 px-4 font-medium">
-                      <span className="group-hover:underline group-hover:decoration-target group-hover:underline-offset-4">{nameOf(id)}</span>
-                      <span className="text-sm font-normal text-ink-3">{techOf(id)?.name}</span>
-                    </Link>
-                  </td>
-                  <td className="hidden pr-4 text-ink-2 md:table-cell">{skillsOf(id)[0]?.name ?? 'Basics'}</td>
-                  <td className="num pr-4 text-right text-ink-2">{stepsBefore(id) ? plural(stepsBefore(id), 'concept') : 'Nothing'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      {/* Open data: the real figures, set large, in one strip. */}
-      <section aria-labelledby="open-title" className="border-t border-rule bg-paper-2">
-        <div className="wrap py-20 lg:py-28">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
-            <div>
-              <h2 id="open-title" className="text-h2">Open data, reviewed in public</h2>
-              <p className="mt-3 max-w-[46ch] text-lead text-ink-2">
-                The whole map is a set of plain text files on GitHub. Anyone can check a step against the docs, and a merged pull request makes it count.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3 lg:justify-end">
-              <Link href="/contribute" className={buttonVariants({ variant: 'outline', size: 'lg' })}>Check a step</Link>
-              <a href={REPO} className={buttonVariants({ variant: 'ghost', size: 'lg' })}>Source on GitHub</a>
-            </div>
+          <div className="flex flex-wrap gap-3 lg:justify-end">
+            <Link href="/contribute" className={buttonVariants({ variant: 'outline', size: 'lg' })}>Check a step</Link>
+            <a href={REPO} className={buttonVariants({ variant: 'ghost', size: 'lg' })}>Source on GitHub</a>
           </div>
-          <dl className="mt-10 grid gap-px overflow-clip rounded-xl border border-rule bg-rule sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              ['Concepts so far', String(concepts.length)],
-              ['Steps checked by a person', `${stats.verified} of ${stats.requires}`],
-              ['Code licence', 'AGPL-3.0'],
-              ['Data licence', 'CC BY-SA 4.0'],
-            ].map(([k, v]) => (
-              <div key={k} className="flex flex-col-reverse gap-1 bg-paper p-5">
-                <dt className="text-sm text-ink-3">{k}</dt>
-                <dd className="num text-[1.75rem] leading-tight font-medium tracking-[-0.02em]">{v}</dd>
-              </div>
-            ))}
-          </dl>
         </div>
+        <dl className="mt-10 grid gap-px overflow-clip rounded-xl border border-rule bg-rule sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            ['Official doc sets', String(catalog.length)],
+            ['Steps checked by a person', `${stats.verified} of ${stats.requires}`],
+            ['Code licence', 'AGPL-3.0'],
+            ['Data licence', 'CC BY-SA 4.0'],
+          ].map(([k, v]) => (
+            <div key={k} className="flex flex-col-reverse gap-1 bg-paper p-5">
+              <dt className="text-sm text-ink-3">{k}</dt>
+              <dd className="num text-[1.75rem] leading-tight font-medium tracking-[-0.02em]">{v}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
     </>
   );
