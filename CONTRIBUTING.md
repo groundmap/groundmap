@@ -9,10 +9,10 @@ All contributors follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 This is the most useful thing you can do. It takes about a minute.
 
 1. Run `npm run dev` and open a concept, or read [`data/go.yaml`](data/go.yaml) directly.
-2. Pick an edge marked `status: draft`. In the app, these are the dashed lines and the "AI draft" badges.
+2. Pick an edge marked `status: draft`. In the app, these are the dashed lines marked "Not yet checked".
 3. Open its `evidence.url` and read the quote in context.
 4. Ask yourself one question: **"Does a learner really need A before B?"**
-   - If yes, change `status: draft` to `status: verified`.
+   - If yes, change `status: draft` to `status: verified` and add `reviewer: <your GitHub handle>`. Make sure the `why` line (one sentence, 10 to 200 characters) says plainly why A comes first.
    - If no, delete the edge, or move it to `similar` if the two are related but not dependent.
    - If the quote doesn't support the edge, find a better quote on the official docs, or flag it in your pull request.
 5. Open a pull request. One concept per pull request is ideal.
@@ -36,6 +36,20 @@ npm run check:evidence   # every quote and anchor exists on the live page
 ```
 
 The full schema is in [docs/SCHEMA.md](docs/SCHEMA.md).
+
+## Add an official doc set to the directory
+
+The [docs directory](https://groundmap.vercel.app/docs) is `catalog/docs.yaml`. Each entry is one line with four fields:
+
+```yaml
+- { id: elixir, name: Elixir, category: Languages, url: "https://hexdocs.pm/elixir/" }
+```
+
+- `url` must be the **official** documentation, published by the project or its maintainers. No tutorials, blogs or mirrors.
+- `category` must be one of the existing fields. If none fits, say so in the pull request.
+- Keep `id` short, lowercase and stable. It becomes part of links.
+
+`npm run check` validates the file.
 
 ## Add a new doc source or language
 
@@ -65,5 +79,8 @@ By signing off, you certify that you wrote the change, or otherwise have the rig
 
 ## Reporting problems
 
-- Wrong or missing prerequisite: use the "Report it" link in the app, or the issue template.
+- Wrong or missing prerequisite: use **Improve this page** in the app, or the issue templates.
+- A bug in the app: the bug report template.
+- Questions and ideas: [Discussions](https://github.com/groundmap/groundmap/discussions).
+- Security problems: privately, as described in [SECURITY.md](SECURITY.md).
 - A doc site owner who wants changes or removal: use the "Doc source owner request" template. We prioritize these.
