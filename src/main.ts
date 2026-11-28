@@ -1,8 +1,7 @@
-import '@fontsource/instrument-serif/400.css';
-import '@fontsource/instrument-serif/400-italic.css';
-import '@fontsource-variable/inter-tight';
+import '@fontsource-variable/familjen-grotesk';
+import '@fontsource-variable/ibm-plex-sans';
+import '@fontsource-variable/ibm-plex-sans/wght-italic.css';
 import '@fontsource-variable/jetbrains-mono';
-import './styles.css';
 import data from './generated/graph.json';
 import { directRequires, path, type Edge, type EdgeType, type Graph, type GraphNode, type PathStep } from './graph.ts';
 import { layered, NODE_H, NODE_W } from './layout.ts';
@@ -24,8 +23,10 @@ const el = <T extends Element = HTMLElement>(id: string) => document.getElementB
 const ui = {
   search: el<HTMLInputElement>('search'), results: el('results'), landing: el('landing'), canvas: el('canvas'),
   svg: el<SVGSVGElement>('graph'), status: el('status'), steps: el('steps'), trail: el('trail'),
-  panel: el('panel'), suggest: el('suggest'), fit: el('fit'),
+  panel: el('panel'), suggest: el('suggest'), fit: el('fit'), meter: el('meter'), coverage: el('coverage'),
 };
+const ICON_EXTERNAL = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3 5 11"/></svg>';
+const ICON_LINE = '<svg viewBox="0 0 14 6" aria-hidden="true"><path d="M0 3h14"/></svg>';
 
 // ---------- State ----------
 let known = loadKnown();
@@ -109,6 +110,9 @@ function render() {
   if (layoutChanged) { lastIdsKey = idsKey; fit(); }
 }
 
+/** The first missing step whose prerequisites are all known: where the learner should start. */
+const startStep = () => steps.find(s => s.ready && s.state === 'missing');
+
 function layer(cls: string): SVGGElement {
   let gEl = ui.svg.querySelector<SVGGElement>(`g.${cls}`);
   if (!gEl) { gEl = document.createElementNS(SVG_NS, 'g'); gEl.classList.add(cls); ui.svg.append(gEl); }
@@ -142,32 +146,29 @@ function drawNodes() {
   const nodes = layer('nodes');
   const live = new Set(steps.map(s => s.id));
   for (const old of nodes.querySelectorAll<SVGGElement>('g.node')) {
-    if (live.has(old.dataset.id!)) continue;
-    old.classList.add('entering');
-    old.dataset.leaving = '1';
+    if (live.has(old.dataset.id!) || old.dataset.leaving) continue;
+    old.dataset.leaving = '1'; // fades out via CSS, then goes
     setTimeout(() => old.remove(), 260);
   }
+  const startId = startStep()?.id; // only the step the status line names gets the tag
   for (const s of steps) {
     let n = nodes.querySelector<SVGGElement>(`g.node[data-id="${CSS.escape(s.id)}"]:not([data-leaving])`);
-    const fresh = !n;
-    if (!n) {
+    if (!n) { // new nodes fade in through @starting-style in the CSS
       n = document.createElementNS(SVG_NS, 'g');
       n.dataset.id = s.id;
       const label = name(s.id);
       const shown = label.length > 26 ? label.slice(0, 25) + '…' : label;
       n.innerHTML = `<title>${esc(label)}</title>
-        <rect class="ring" x="-6" y="-6" width="${NODE_W + 12}" height="${NODE_H + 12}" rx="15"/>
-        <rect class="box" width="${NODE_W}" height="${NODE_H}" rx="11"/>
+        <rect class="ring" x="-5" y="-5" width="${NODE_W + 10}" height="${NODE_H + 10}" rx="11"/>
+        <rect class="box" width="${NODE_W}" height="${NODE_H}" rx="7"/>
         ${GLYPHS}
         <text class="label" x="40" y="${NODE_H / 2}">${esc(shown)}</text>
         <text class="tag" x="2" y="-10">Start here</text>`;
       nodes.append(n);
     }
-    const startHere = s.ready && s.state === 'missing';
-    n.setAttribute('class', `node ${s.state}${startHere ? ' start' : ''}${s.id === selected ? ' selected' : ''}${fresh ? ' entering' : ''}`);
+    n.setAttribute('class', `node ${s.state}${s.id === startId ? ' start' : ''}${s.id === selected ? ' selected' : ''}`);
     const p = placed.get(s.id)!;
     n.style.transform = `translate(${p.x}px, ${p.y}px)`;
-    if (fresh) requestAnimationFrame(() => requestAnimationFrame(() => n!.classList.remove('entering')));
   }
   // Screen-reader version of the same path, in learning order.
   ui.steps.innerHTML = steps.map(s => `<li><button type="button" data-id="${esc(s.id)}">${esc(name(s.id))}: ${s.state}${s.ready && s.state === 'missing' ? ', start here' : ''}</button></li>`).join('');
@@ -177,12 +178,14 @@ function drawStatus() {
   const t = name(target!);
   const before = steps.filter(s => s.state !== 'target');
   const knownCount = before.filter(s => s.state === 'known').length;
-  const start = steps.find(s => s.ready && s.state === 'missing');
+  const start = startStep();
   let html: string;
   if (!before.length) html = `<b>${esc(t)}</b> is a starting point. Nothing to learn first.`;
   else if (!start) html = `You have everything you need for <b>${esc(t)}</b>. Open its doc.`;
   else html = `To understand <b>${esc(t)}</b>: ${knownCount} of ${before.length} known. Start with <span class="start">${esc(name(start.id))}</span>.`;
   ui.status.innerHTML = html;
+  // One segment per prerequisite, filled as it becomes known (the status line carries the same count for screen readers).
+  ui.meter.innerHTML = before.map((_, i) => `<span${i < knownCount ? ' class="on"' : ''}></span>`).join('');
 }
 
 function drawTrail() {
@@ -209,26 +212,28 @@ function drawPanel() {
   ]);
   const stateOf = (x: string) => (all.has(x) ? 'known' : 'missing');
 
-  const evidence = (e: Edge) => e.evidence ? `<details><summary><span class="badge ${e.status}">${e.status === 'verified' ? 'Verified' : 'AI draft'}</span>Why?</summary>
+  const evidence = (e: Edge) => e.evidence ? `<details><summary><span class="badge ${e.status}">${ICON_LINE}${e.status === 'verified' ? 'Verified' : 'AI draft'}</span><span>Why?</span></summary>
       <blockquote>“${esc(e.evidence.quote)}”<footer><a href="${esc(e.evidence.url)}" target="_blank" rel="noopener">${esc(shortUrl(e.evidence.url))}</a></footer></blockquote></details>` : '';
   const item = (other: string, e: Edge, note: string) => `<li><button type="button" data-select="${esc(other)}">
       <span class="glyph ${stateOf(other)}" aria-hidden="true"></span><span class="n">${esc(name(other))}</span><span class="s">${note}</span></button>${evidence(e)}</li>`;
 
   const knowButton = impliedBy
-    ? `<button class="know" type="button" aria-pressed="true" disabled><span class="glyph known" aria-hidden="true"></span>Known, because you know ${esc(name(impliedBy))}</button>`
-    : `<button class="know" type="button" data-know="${esc(n.id)}" aria-pressed="${isKnown}"><span class="glyph ${isKnown ? 'known' : 'missing'}" aria-hidden="true"></span>${isKnown ? 'You know this' : 'I know this'}<kbd>K</kbd></button>`;
+    ? `<button class="key know" type="button" aria-pressed="true" disabled><span class="glyph known" aria-hidden="true"></span>Known, because you know ${esc(name(impliedBy))}</button>`
+    : `<button class="key know" type="button" data-know="${esc(n.id)}" aria-pressed="${isKnown}"><span class="glyph ${isKnown ? 'known' : 'missing'}" aria-hidden="true"></span>${isKnown ? 'You know this' : 'I know this'}<kbd>K</kbd></button>`;
 
   ui.panel.innerHTML = `
-    <p class="meta">${esc(versionLabel(n))}${n.id === target ? ' · target' : ''}</p>
+    <p class="meta"><span>${esc(versionLabel(n))}</span>${n.id === target ? '<span class="is-target"><span class="glyph target" aria-hidden="true"></span>Target</span>' : ''}</p>
     <h2>${esc(n.name)}</h2>
     <p class="summary">${esc(n.summary)}</p>
-    ${n.doc ? `<a class="doc" href="${esc(n.doc)}" target="_blank" rel="noopener"><span>Open official doc</span><span aria-hidden="true">↗</span></a>
-      <span class="doc-url">${esc(shortUrl(n.doc))}</span>` : ''}
-    ${knowButton}
-    ${n.id !== target ? `<p><a href="#/${esc(n.id)}">Show the path to ${esc(n.name)} →</a></p>` : ''}
+    <div class="actions">
+      ${n.doc ? `<a class="key key--primary doc" href="${esc(n.doc)}" target="_blank" rel="noopener"><span>Open official doc</span>${ICON_EXTERNAL}</a>
+        <span class="doc-url">${esc(shortUrl(n.doc))}</span>` : ''}
+      ${knowButton}
+      ${n.id !== target ? `<a class="path-link" href="#/${esc(n.id)}">Show the path to ${esc(n.name)}</a>` : ''}
+    </div>
     <h3>Before this</h3>
     ${prereqs.length ? `<ul class="rel">${prereqs.map(e => item(e.to, e, stateOf(e.to) === 'known' ? 'Known' : 'Missing')).join('')}</ul>`
-      : '<p class="s">Nothing in the map yet. This is a starting point.</p>'}
+      : '<p class="empty-note">Nothing in the map yet. This is a starting point.</p>'}
     ${unlocks.length ? `<h3>Leads to</h3><ul class="rel">${unlocks.map(e => item(e.from, e, '')).join('')}</ul>` : ''}
     ${skills.length ? `<h3>Universal skill</h3>${skills.map(s => {
       const goals = edgesFrom(s, 'part_of').map(e => name(e.to));
@@ -263,10 +268,11 @@ function fit(all = false) {
   if (!r.width || !r.height) return;
   const pad = 90;
   const fitScale = Math.min(r.width / (content.w + pad * 2), (r.height - 60) / (content.h + pad * 2));
-  const scale = Math.min(all ? fitScale : Math.max(fitScale, 0.75), 1.2);
+  const scale = Math.min(all ? fitScale : Math.max(fitScale, 0.9), 1.2);
   view = { w: r.width / scale, h: r.height / scale, x: 0, y: 0 };
-  // If the path is wider than the screen, keep the target (rightmost) in view.
-  view.x = content.w + pad * 2 <= view.w ? (content.w - view.w) / 2 : content.w + pad - view.w;
+  // If the path is wider than the screen, keep the step to start with in view (the panel already shows the target).
+  const startX = placed.get(startStep()?.id ?? target ?? '')?.x ?? content.w;
+  view.x = content.w + pad * 2 <= view.w ? (content.w - view.w) / 2 : Math.max(-pad, Math.min(startX - pad, content.w + pad - view.w));
   view.y = (content.h - view.h) / 2 - 20 / scale;
   applyView();
 }
@@ -405,6 +411,13 @@ document.addEventListener('keydown', e => {
 });
 
 // ---------- Start ----------
-ui.suggest.innerHTML = SUGGESTIONS.filter(id => byId.has(id)).map(id => `<li><a href="#/${esc(id)}">${esc(name(id))}</a></li>`).join('');
+const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+ui.suggest.innerHTML = SUGGESTIONS.filter(id => byId.has(id)).map(id => `<li><a href="#/${esc(id)}">
+  <span class="s-name">${esc(name(id))}</span><span class="s-sum">${esc(byId.get(id)!.summary)}</span>
+  <span class="s-steps">${plural(g.ancestors[id]?.length ?? 0, 'step')} first</span></a></li>`).join('');
+const verifiedCount = g.edges.filter(e => e.type === 'requires' && e.status === 'verified').length;
+ui.coverage.textContent = `${plural(concepts.length, 'concept')} so far. ` + (verifiedCount
+  ? `${plural(verifiedCount, 'prerequisite')} verified by a reviewer; dashed links are AI drafts.`
+  : 'Every link is an AI draft until a reviewer checks it.');
 window.addEventListener('hashchange', route);
 route();

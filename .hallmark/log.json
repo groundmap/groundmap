@@ -1,0 +1,26 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "cobalt",
+  "axes": "light/grotesk-sans/cool",
+  "hero": "none (app)",
+  "nav": "top bar, mark and search",
+  "footer": "shortcut bar",
+  "imagery": "none",
+  "photos": [],
+  "entry": "landing empty state: ruled list of starting concepts",
+  "fingerprint": "path graph + segmented meter + keycap doc panel",
+  "sections": [
+   "empty state",
+   "path view",
+   "doc panel"
+  ],
+  "signature": "the learning path: known green, start step amber, target the one cobalt object",
+  "waived": [],
+  "prompt": "a tool for learners: search a programming concept, see its prerequisites as a path graph, open the official doc",
+  "date": "2026-11-28"
+ }
+]
