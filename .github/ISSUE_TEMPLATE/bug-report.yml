@@ -1,0 +1,32 @@
+name: Bug report
+description: Something in the app is broken or looks wrong.
+labels: [bug, app]
+body:
+  - type: markdown
+    attributes:
+      value: For a wrong or missing prerequisite, please use those templates instead. They go straight to the right reviewers.
+  - type: input
+    id: url
+    attributes:
+      label: Page
+      description: The address of the page where it happens.
+      placeholder: https://groundmap.vercel.app/go/channels
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead. A screenshot helps.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Firefox 147 on Windows 11, or Safari on iPhone
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Theme
+      options: [Light, Dark, Not sure]

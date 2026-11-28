@@ -1,0 +1,18 @@
+changelog:
+  exclude:
+    labels: [skip-changelog]
+  categories:
+    - title: The map
+      labels: [graph]
+    - title: The docs directory
+      labels: [catalog]
+    - title: App and design
+      labels: [app, design, accessibility]
+    - title: Fixes
+      labels: [bug]
+    - title: Docs and project
+      labels: [documentation, ci]
+    - title: Dependencies
+      labels: [dependencies]
+    - title: Other changes
+      labels: ['*']

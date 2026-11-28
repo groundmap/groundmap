@@ -1,5 +1,11 @@
-blank_issues_enabled: true
+blank_issues_enabled: false
 contact_links:
-  - name: How to verify an edge
+  - name: Check a prerequisite link
     url: https://github.com/groundmap/groundmap/blob/main/CONTRIBUTING.md#verify-an-edge
-    about: The fastest way to help. Each edge takes about a minute.
+    about: The fastest way to help. Each one takes about a minute.
+  - name: Ask a question or share an idea
+    url: https://github.com/groundmap/groundmap/discussions
+    about: For questions, ideas and anything that isn't a concrete problem.
+  - name: Report a security problem
+    url: https://github.com/groundmap/groundmap/security/advisories/new
+    about: Please report security problems privately.
