@@ -1,27 +1,29 @@
 # Groundmap
 
-**Know the ground before you build on it.**
+**Official docs, and what to learn first.**
 
-Groundmap is an open map of programming knowledge. Every concept, in every language, is linked to what you need to know first and to its official documentation.
+Groundmap is an open docs hub. It finds the official documentation for a technology, and for any concept on the map it shows what to learn first, in order, with every step quoting the official docs.
 
-Search a concept. Groundmap answers three questions:
+**Live:** [groundmap.vercel.app](https://groundmap.vercel.app)
 
-1. **Where am I?** The concept you searched, placed inside the bigger map.
-2. **What am I missing?** The prerequisites you haven't covered yet, in the order to learn them.
-3. **Where is the real doc?** One click to the exact section of the official documentation.
+- **Docs directory** ([/docs](https://groundmap.vercel.app/docs)): 45 official doc sets across 7 fields (languages, the web platform, runtimes and frameworks, databases, cloud and infrastructure, tools, data and AI). Each one links straight to its source.
+- **Learning maps** (for example [/go/channels](https://groundmap.vercel.app/go/channels)): search a concept and see the concepts it builds on, the one to start with, and why each comes first, quoted from the docs.
+- **The whole map** ([/map](https://groundmap.vercel.app/map)): every concept and how they connect.
+- **Reader**: read a concept's official section in-app, with attribution, where the source's license allows it, then return to your path.
+- **Your progress stays on your device**: mark what you know and the path updates. No account, no tracking.
 
-> **Status: Phase 0 preview.** The graph covers 22 Go concepts and a first layer of universal skills. Every edge is still an AI draft (shown dashed) waiting for human review. [Help verify them](CONTRIBUTING.md#verify-an-edge).
+> **Status: early preview.** Learning maps cover Go so far (22 concepts) on top of a first layer of shared skills. The other doc sets are listed in the directory but not mapped yet. Every prerequisite link is still a draft waiting for a person to check it. [Help check them](CONTRIBUTING.md#verify-an-edge).
 
 ## Why
 
-Docs are written for looking things up, not for learning in order. A learner opens `useEffect` without knowing closures, reads the page three times, and still doesn't get it, because the gap sits one level below. AI chatbots answer fast but aren't grounded or stable, and role roadmaps stop before the concept level.
+Docs are written for looking things up, not for learning in order. A learner opens a page on channels without knowing goroutines, reads it three times, and still doesn't get it, because the gap sits one level below. Search results mix official docs with old blog posts, AI chatbots answer fast but aren't grounded or stable, and role roadmaps stop before the concept level.
 
 Groundmap is different in four ways:
 
-- **Verified, not generated per search.** The graph is built ahead of time and reviewed in public. Every edge carries a quote from the official docs that supports it.
-- **A layer on top of official docs.** Links, one-line summaries and short evidence quotes only. It never copies the docs.
-- **Language-agnostic at the core.** Universal skills ("closures", "concurrency", "HTTP") join every language, so "I know this in Python" can map to "here is the same thing in Go".
-- **Local-first.** What you know stays in your browser. No account, no tracking.
+- **Checked, not generated per search.** The map is built ahead of time and reviewed in public. Every link carries a quote from the official docs that supports it.
+- **A layer on top of official docs.** Links, one-line summaries and short quotes. Full sections appear in the reader only when the source's license allows it, with attribution.
+- **Not tied to one language.** Shared skills ("closures", "concurrency", "HTTP") connect every technology, so "I know this in Python" can map to "here is the same thing in Go".
+- **Local-first.** What you know stays in your browser.
 
 ## Quick start
 
@@ -42,6 +44,7 @@ npm run dev        # http://localhost:3000
 | `npm run check:evidence` | Fetches every official doc page and confirms each anchor and quote still exists |
 | `npm run ingest` | Pulls each concept's official section into the reader (`public/content/`), sanitized and attributed, for sources whose license allows it (`reader:` in `sources/*.yaml`) |
 | `npm run build` | Production build: every page, including one per concept, is generated statically |
+| `npm start` | Serves the production build |
 
 ## How it works
 
@@ -61,13 +64,16 @@ The model has four layers (goal → universal skill → concept → official doc
 
 ```
 data/            the graph (CC BY-SA 4.0): core.yaml (goals, skills), go.yaml
+catalog/         docs.yaml: the official doc sets listed in the directory
 sources/         one registry file per doc source: URL, license, crawl schedule
 src/lib/graph.ts      validation, closure table, path computation (shared by build, tests, app)
 src/lib/layout.ts     deterministic layered layout for the path view
 src/lib/terrain.ts    contour lines computed from prerequisite depth
-src/app/              Next.js routes: landing, explore, contribute, /[tech]/[slug] concept pages
-src/components/       path graph (React Flow), doc panel, ⌘K search (cmdk), brand, shadcn/ui
-scripts/         build-graph.ts, check-evidence.ts
+src/app/              Next.js routes: landing, /docs, /map, /explore, /goals, /contribute,
+                      /[tech], /skills/[skill], /[tech]/[slug] concept pages, /read reader
+src/components/       path graph (React Flow), concept panel, reader, map, ⌘K search (cmdk), brand, shadcn/ui
+docs/            SCHEMA.md (the data model), DESIGN.md (the design system)
+scripts/         build-graph.ts, check-evidence.ts, ingest.ts
 test/            node:test unit tests
 ```
 
