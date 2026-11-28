@@ -31,7 +31,7 @@ Requires Node.js 22.6 or newer.
 git clone https://github.com/groundmap/groundmap.git
 cd groundmap
 npm install
-npm run dev        # http://localhost:5173
+npm run dev        # http://localhost:3000
 ```
 
 | Command | What it does |
@@ -40,19 +40,20 @@ npm run dev        # http://localhost:5173
 | `npm test` | Unit tests for the graph logic and layout |
 | `npm run check` | Validates `data/` (schema, no cycles, evidence present) and type-checks |
 | `npm run check:evidence` | Fetches every official doc page and confirms each anchor and quote still exists |
-| `npm run build` | Static production build in `dist/`, deployable to any static host |
+| `npm run ingest` | Pulls each concept's official section into the reader (`public/content/`), sanitized and attributed, for sources whose license allows it (`reader:` in `sources/*.yaml`) |
+| `npm run build` | Production build: every page, including one per concept, is generated statically |
 
 ## How it works
 
 ```
-data/*.yaml ──validate──▶ build (closure table, learning order) ──▶ static app
+data/*.yaml ──validate──▶ build (closure table, learning order) ──▶ static pages
      ▲                                                                 │
      └──────────── pull requests: fixes, new edges, reports ◀──────────┘
 ```
 
 - **The graph is code.** It lives as YAML in [`data/`](data), one file per technology. A merged pull request is how an edge gets verified.
 - **CI is the first reviewer.** Every pull request is checked: no `requires` cycles, no self-links, evidence on every prerequisite, and each quote must still appear on the live official page.
-- **No server in v1.** At build time the ancestor closure table and learning order are precomputed. Search and path finding run in the browser, so the app is a static site.
+- **No database in v1.** At build time the ancestor closure table and learning order are precomputed, and every concept gets its own static, indexable page (`/go/channels`). Search and path finding run in the browser.
 
 The model has four layers (goal → universal skill → concept → official doc) and six edge types (`requires`, `part_of`, `implements`, `equivalent`, `similar`, `replaces`). See [docs/SCHEMA.md](docs/SCHEMA.md).
 
@@ -61,9 +62,11 @@ The model has four layers (goal → universal skill → concept → official doc
 ```
 data/            the graph (CC BY-SA 4.0): core.yaml (goals, skills), go.yaml
 sources/         one registry file per doc source: URL, license, crawl schedule
-src/graph.ts     validation, closure table, path computation (shared by build, tests, app)
-src/layout.ts    deterministic layered layout for the path view
-src/main.ts      the app: search, path view, doc panel, keyboard
+src/lib/graph.ts      validation, closure table, path computation (shared by build, tests, app)
+src/lib/layout.ts     deterministic layered layout for the path view
+src/lib/terrain.ts    contour lines computed from prerequisite depth
+src/app/              Next.js routes: landing, explore, contribute, /[tech]/[slug] concept pages
+src/components/       path graph (React Flow), doc panel, ⌘K search (cmdk), brand, shadcn/ui
 scripts/         build-graph.ts, check-evidence.ts
 test/            node:test unit tests
 ```

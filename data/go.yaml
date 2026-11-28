@@ -3,6 +3,7 @@
 # Every edge here is an AI draft (status: draft, source: llm) until a reviewer checks it.
 # To verify an edge: open its evidence link, confirm the quote supports "learn A before B",
 # then change `status: draft` to `status: verified` in a pull request.
+# Each `why` says how the prerequisite is used in the concept that needs it; check it as part of the same review.
 
 - id: go/functions
   type: concept
@@ -26,6 +27,7 @@
       target: go/functions
       status: draft
       source: llm
+      why: "Multiple results are part of a function's signature, so you read and write them as function declarations."
       evidence:
         url: https://go.dev/doc/effective_go#multiple-returns
         quote: One of Go's unusual features is that functions and methods can return multiple values.
@@ -44,6 +46,7 @@
       target: go/multiple-returns
       status: draft
       source: llm
+      why: "Go returns an error as the last of several results, so error handling is built on multiple return values."
       evidence:
         url: https://go.dev/doc/effective_go#errors
         quote: Go's multivalue return makes it easy to return a detailed error description alongside the normal return value.
@@ -51,6 +54,7 @@
       target: go/interfaces
       status: draft
       source: llm
+      why: "error is a built-in interface with one method, Error() string, and a custom error is any type that satisfies it."
       evidence:
         url: https://go.dev/doc/effective_go#errors
         quote: By convention, errors have type error, a simple built-in interface.
@@ -69,6 +73,7 @@
       target: go/functions
       status: draft
       source: llm
+      why: "A closure is a function literal, so it follows the same parameter and result rules as any function."
       evidence:
         url: https://go.dev/ref/spec#Function_literals
         quote: "Function literals are closures: they may refer to variables declared in a surrounding function."
@@ -85,6 +90,7 @@
       target: go/functions
       status: draft
       source: llm
+      why: "defer schedules a function call, and its arguments are evaluated when the defer runs, like any call."
       evidence:
         url: https://go.dev/doc/effective_go#defer
         quote: Go's defer statement schedules a function call (the deferred function) to be run immediately before the function executing the defer returns.
@@ -140,6 +146,7 @@
       target: go/functions
       status: draft
       source: llm
+      why: "A method is a function with a receiver; everything else about it works like a function."
       evidence:
         url: https://go.dev/ref/spec#Method_declarations
         quote: A method is a function with a receiver.
@@ -147,6 +154,7 @@
       target: go/pointers
       status: draft
       source: llm
+      why: "A pointer receiver lets a method change the value it is called on, so choosing a receiver means choosing pointers."
       evidence:
         url: https://go.dev/doc/effective_go#pointers_vs_values
         quote: redefining the method to take a pointer to a ByteSlice as its receiver, so the method can overwrite the caller's slice.
@@ -164,6 +172,7 @@
       target: go/methods
       status: draft
       source: llm
+      why: "A type satisfies an interface through its methods, so interfaces are written in terms of method sets."
       evidence:
         url: https://go.dev/doc/effective_go#interfaces
         quote: Fprintf can generate output to anything with a Write method.
@@ -181,6 +190,7 @@
       target: go/structs
       status: draft
       source: llm
+      why: "Embedding puts a type inside a struct as an unnamed field, and its fields and methods are promoted to the outer struct."
       evidence:
         url: https://go.dev/doc/effective_go#embedding
         quote: pieces of an implementation by embedding types within a struct or interface.
@@ -188,6 +198,7 @@
       target: go/interfaces
       status: draft
       source: llm
+      why: "Interfaces embed other interfaces too, as io.ReadWriter combines io.Reader and io.Writer."
       evidence:
         url: https://go.dev/doc/effective_go#embedding
         quote: pieces of an implementation by embedding types within a struct or interface.
@@ -206,6 +217,7 @@
       target: go/functions
       status: draft
       source: llm
+      why: "Type parameters are declared on functions in square brackets, right before the regular parameter list."
       evidence:
         url: https://go.dev/ref/spec#Type_parameter_declarations
         quote: A type parameter list declares the type parameters of a generic function, method, or type declaration.
@@ -213,6 +225,7 @@
       target: go/interfaces
       status: draft
       source: llm
+      why: "A type constraint is an interface, so you write and read constraints as interfaces."
       evidence:
         url: https://go.dev/ref/spec#Type_constraints
         quote: A type constraint is an interface that defines the set of permissible type arguments for the respective type parameter
@@ -231,6 +244,7 @@
       target: go/functions
       status: draft
       source: llm
+      why: "The go keyword runs a function call concurrently; a goroutine is that call."
       evidence:
         url: https://go.dev/doc/effective_go#goroutines
         quote: it is a function executing concurrently with other goroutines in the same address space.
@@ -238,6 +252,7 @@
       target: go/closures
       status: draft
       source: llm
+      why: "Goroutines are often started from a function literal that captures variables from the code around it."
       evidence:
         url: https://go.dev/doc/effective_go#goroutines
         quote: "In Go, function literals are closures: the implementation makes sure the variables referred to by the function survive as long as they are active."
@@ -256,6 +271,7 @@
       target: go/goroutines
       status: draft
       source: llm
+      why: "Channels exist to pass values between goroutines and to make one goroutine wait for another."
       evidence:
         url: https://go.dev/doc/effective_go#channels
         quote: A channel can allow the launching goroutine to wait for the sort to complete.
@@ -272,6 +288,7 @@
       target: go/channels
       status: draft
       source: llm
+      why: "Each case in a select is a channel send or receive, and select runs whichever one is ready."
       evidence:
         url: https://go.dev/ref/spec#Select_statements
         quote: A "select" statement chooses which of a set of possible send or receive operations will proceed.
@@ -288,6 +305,7 @@
       target: go/goroutines
       status: draft
       source: llm
+      why: "A WaitGroup counts running goroutines and blocks until every one of them has finished."
       evidence:
         url: https://pkg.go.dev/sync#WaitGroup
         quote: A WaitGroup is a counting semaphore typically used to wait for a group of goroutines or tasks to finish.
@@ -305,6 +323,7 @@
       target: go/goroutines
       status: draft
       source: llm
+      why: "A mutex only matters when more than one goroutine reads or writes the same data."
       evidence:
         url: https://pkg.go.dev/sync#Mutex.Unlock
         quote: It is allowed for one goroutine to lock a Mutex and then arrange for another goroutine to unlock it.
@@ -329,6 +348,7 @@
       target: go/interfaces
       status: draft
       source: llm
+      why: "context.Context is an interface, and its methods Done, Err, Deadline and Value are how you use it."
       evidence:
         url: https://pkg.go.dev/context#Context
         quote: type Context interface
@@ -346,6 +366,7 @@
       target: go/interfaces
       status: draft
       source: llm
+      why: "http.Handler is an interface with one method, ServeHTTP, so any type with that method can serve requests."
       evidence:
         url: https://pkg.go.dev/net/http#Handler
         quote: type Handler interface
@@ -364,6 +385,7 @@
       target: go/http-handler
       status: draft
       source: llm
+      why: "A ServeMux routes each request to a Handler, so a server is a set of registered handlers."
       evidence:
         url: https://pkg.go.dev/net/http#HandleFunc
         quote: HandleFunc registers the handler function for the given pattern in DefaultServeMux.
@@ -371,6 +393,7 @@
       target: go/goroutines
       status: draft
       source: llm
+      why: "The server handles each connection in its own goroutine, so your handlers run concurrently."
       evidence:
         url: https://pkg.go.dev/net/http#Server.Serve
         quote: Serve accepts incoming connections on the Listener l, creating a new service goroutine for each.
@@ -389,6 +412,7 @@
       target: go/context
       status: draft
       source: llm
+      why: "QueryContext and ExecContext take a Context, so a slow query can be cancelled or time out."
       evidence:
         url: https://pkg.go.dev/database/sql#pkg-overview
         quote: Drivers that do not support context cancellation will not return until after the query is completed.
@@ -396,6 +420,7 @@
       target: go/goroutines
       status: draft
       source: llm
+      why: "sql.DB is one connection pool shared by many goroutines, which is why you open it once and reuse it."
       evidence:
         url: https://pkg.go.dev/database/sql#DB
         quote: It's safe for concurrent use by multiple goroutines.

@@ -16,6 +16,10 @@ export interface RawEdge {
   status?: EdgeStatus;
   source?: EdgeSource;
   evidence?: Evidence;
+  /** One sentence: how the prerequisite is used in the concept that needs it. */
+  why?: string;
+  /** GitHub handle of the person who verified this edge. */
+  reviewer?: string;
 }
 
 export interface RawNode {
@@ -36,6 +40,10 @@ export interface Edge {
   status: EdgeStatus;
   source: EdgeSource;
   evidence?: Evidence;
+  /** One sentence: how the prerequisite is used in the concept that needs it. */
+  why?: string;
+  /** GitHub handle of the person who verified this edge. */
+  reviewer?: string;
 }
 
 export type GraphNode = Omit<RawNode, 'edges'>;
@@ -80,6 +88,10 @@ export function validate(raw: RawNode[]): string[] {
         if (n.type !== 'concept' || t.type !== 'concept') errors.push(`${at}: requires edges join concepts (use part_of or implements for goals and skills)`);
         if (!e.evidence?.url || !e.evidence?.quote) errors.push(`${at}: requires edges need evidence (url and quote)`);
       }
+      if (e.why !== undefined && (typeof e.why !== 'string' || e.why.length < 10 || e.why.length > 200)) errors.push(`${at}: why must be one sentence of 10-200 characters`);
+      if (e.reviewer !== undefined && !/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(e.reviewer)) errors.push(`${at}: reviewer must be a GitHub handle`);
+      if (e.reviewer !== undefined && e.status !== 'verified') errors.push(`${at}: only a verified edge names its reviewer`);
+      if (e.why !== undefined && e.type !== 'requires') errors.push(`${at}: why belongs on requires edges`);
       if (e.evidence) {
         if (!isHttps(e.evidence.url)) errors.push(`${at}: evidence url must be https`);
         const len = e.evidence.quote?.length ?? 0;
@@ -99,6 +111,8 @@ export function build(raw: RawNode[]): Graph {
     from: n.id, to: e.target, type: e.type,
     status: e.status ?? 'draft', source: e.source ?? 'llm',
     ...(e.evidence ? { evidence: e.evidence } : {}),
+    ...(e.why ? { why: e.why } : {}),
+    ...(e.reviewer ? { reviewer: e.reviewer } : {}),
   })));
   const prereqs = new Map(raw.map(n => [n.id, requiresOf(n)]));
   const ancestors: Record<string, string[]> = {};

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { layered } from '../src/layout.ts';
+import { layered } from '../src/lib/layout.ts';
 
 const req: Record<string, string[]> = { a: [], b: ['a'], c: ['a'], d: ['b', 'c'], e: ['outside'] };
 const requires = (id: string) => req[id] ?? [];

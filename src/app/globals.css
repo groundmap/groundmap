@@ -1,0 +1,277 @@
+/* Hallmark · shape: product site (landing, docs directory) and app screens (concept, reader, map) · genre: modern-minimal · theme: custom · idea: "Groundmap is the ground you build on, in layers: every concept rests on the ones beneath it" · vibe: "a trusted reference, warm stone, set in strata" · redesign: full
+ * paper: pale stone (light) and warm graphite (dark) · ink: basalt · accent: clay 38, you and your next step · faces: Newsreader (display, optical size) over Host Grotesk, Atkinson Hyperlegible Mono for URLs and ids
+ * hero: the headline in Newsreader beside a live search over every doc set and concept · nav: dense bar, strata mark and serif wordmark, visible search · footer: wordmark and licence over two link columns · imagery: the product (paths and stages drawn from the real graph) · signature: the strata, the mark (two layers of ground and a clay block on top) and every technology's learning order drawn as layers from the base up
+ * axes: light/roman-serif/chromatic-clay · posture: restrained · modes: light+dark · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E5 S5 R4 V5 · weakest: H, a two-column hero is familiar; the right side is the working search, and the serif and strata carry the brand rather than ornament */
+/* Hallmark · clay means you (what to learn, your next step, focus); moss means known; basalt marks the concept you picked */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------- Tokens, light: warm stone paper, basalt ink, clay and moss ---------- */
+:root {
+  color-scheme: light;
+  --paper: oklch(98.4% 0.003 75);
+  --paper-2: oklch(96.5% 0.004 75);
+  --paper-3: oklch(94.1% 0.006 72);
+  --ink: oklch(21% 0.014 55);
+  --ink-2: oklch(37% 0.014 55);
+  --ink-3: oklch(48.5% 0.013 60);
+  --rule: oklch(90.4% 0.006 72);
+  --rule-2: oklch(83% 0.008 70);
+  --primary-hover: oklch(31% 0.014 55);
+
+  --learn: oklch(56% 0.14 38);
+  --learn-ink: oklch(47% 0.13 36);
+  --learn-soft: oklch(95.8% 0.028 50);
+  --known: oklch(52% 0.1 145);
+  --known-ink: oklch(41% 0.09 145);
+  --known-soft: oklch(95.6% 0.03 140);
+  --target: oklch(21% 0.014 55);
+  --on-target: oklch(98.4% 0.003 75);
+  --target-soft: oklch(93.2% 0.008 70);
+  --bad: oklch(50% 0.19 25);
+
+  --shadow-pop: 0 12px 32px -12px oklch(21% 0.014 55 / 0.22), 0 0 0 1px oklch(21% 0.014 55 / 0.06);
+
+  /* shadcn/ui contract, mapped onto the tokens */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--paper);
+  --card-foreground: var(--ink);
+  --popover: var(--paper);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --secondary: var(--paper-2);
+  --secondary-foreground: var(--ink);
+  --muted: var(--paper-3);
+  --muted-foreground: var(--ink-3);
+  --accent: var(--paper-3);
+  --accent-foreground: var(--ink);
+  --destructive: var(--bad);
+  --border: var(--rule);
+  --input: var(--rule-2);
+  --ring: var(--learn);
+  --radius: 0.625rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+}
+
+/* ---------- Tokens, dark: warm graphite; elevation is lightness, never a shadow ---------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: oklch(17.5% 0.008 60);
+  --paper-2: oklch(21% 0.009 60);
+  --paper-3: oklch(25% 0.01 60);
+  --ink: oklch(94.5% 0.008 80);
+  --ink-2: oklch(83% 0.01 75);
+  --ink-3: oklch(70% 0.012 70);
+  --rule: oklch(30% 0.01 60);
+  --rule-2: oklch(40% 0.012 60);
+  --primary-hover: oklch(86% 0.008 80);
+
+  --learn: oklch(72% 0.13 42);
+  --learn-ink: oklch(78% 0.11 45);
+  --learn-soft: oklch(28% 0.05 40);
+  --known: oklch(72% 0.11 145);
+  --known-ink: oklch(80% 0.1 145);
+  --known-soft: oklch(26% 0.04 145);
+  --target: oklch(94.5% 0.008 80);
+  --on-target: oklch(17.5% 0.008 60);
+  --target-soft: oklch(28.5% 0.012 65);
+  --bad: oklch(70% 0.15 25);
+
+  --shadow-pop: 0 0 0 1px var(--rule-2);
+}
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-display: var(--font-display);
+  --font-heading: var(--font-display);
+
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-paper-3: var(--paper-3);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-rule: var(--rule);
+  --color-rule-2: var(--rule-2);
+  --color-primary-hover: var(--primary-hover);
+  --color-learn: var(--learn);
+  --color-learn-ink: var(--learn-ink);
+  --color-learn-soft: var(--learn-soft);
+  --color-known: var(--known);
+  --color-known-ink: var(--known-ink);
+  --color-known-soft: var(--known-soft);
+  --color-target: var(--target);
+  --color-on-target: var(--on-target);
+  --color-target-soft: var(--target-soft);
+  --color-bad: var(--bad);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+
+  /* Type: Host Grotesk throughout, 500 for heads, tight at size. Fluid only for the page-level heads. */
+  --text-display: clamp(2.5rem, 1.55rem + 3.1vw, 4.25rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.022em;
+  --text-h1: clamp(1.875rem, 1.45rem + 1.35vw, 2.625rem);
+  --text-h1--line-height: 1.08;
+  --text-h1--letter-spacing: -0.018em;
+  --text-h2: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
+  --text-h2--line-height: 1.15;
+  --text-h2--letter-spacing: -0.012em;
+  --text-h3: 1.1875rem;
+  --text-h3--line-height: 1.3;
+  --text-h3--letter-spacing: -0.012em;
+  --text-lead: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --text-lead--line-height: 1.55;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-pop: var(--shadow-pop);
+}
+
+/* One container for every page: capped and centred; the gutters grow, the measure does not. */
+@utility wrap {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 40rem) { padding-inline: 1.5rem; }
+  @media (width >= 64rem) { padding-inline: 2.5rem; }
+}
+
+/* A quiet text link: ink, a rule-coloured underline that takes the blue on hover. */
+@utility link {
+  color: var(--ink);
+  text-decoration-line: underline;
+  text-decoration-color: var(--rule-2);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+  &:hover { text-decoration-color: var(--target); }
+  &:active { color: var(--ink-2); }
+}
+
+/* ---------- Floor ---------- */
+@layer base {
+  * { @apply border-border; }
+  html, body { overflow-x: clip; }
+  html { scrollbar-color: var(--rule-2) var(--paper); scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-size: 1rem;
+    line-height: 1.6;
+    font-synthesis: none;
+    caret-color: var(--target);
+  }
+  ::selection { background: var(--target-soft); color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  h1, h2, h3, h4 {
+    font-weight: 500;
+    color: var(--ink);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+  /* Page and section heads in the serif; h3 and below stay in the interface face. */
+  h1, h2, .text-display { font-family: var(--font-display); font-optical-sizing: auto; font-weight: 500; }
+  p { text-wrap: pretty; }
+  a { text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+  code, kbd, samp { font-family: var(--font-mono); }
+  .num { font-variant-numeric: tabular-nums slashed-zero; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- React Flow, on the tokens ---------- */
+.react-flow {
+  --xy-background-color: transparent;
+  --xy-edge-stroke: var(--rule-2);
+  --xy-edge-stroke-width: 1.5;
+  --xy-controls-button-background-color: var(--paper);
+  --xy-controls-button-background-color-hover: var(--paper-3);
+  --xy-controls-button-color: var(--ink-2);
+  --xy-controls-button-color-hover: var(--ink);
+  --xy-controls-button-border-color: var(--rule);
+  --xy-minimap-background-color: var(--paper);
+  --xy-minimap-mask-background-color: var(--paper-2);
+  --xy-attribution-background-color: transparent;
+}
+.react-flow__edge-path { vector-effect: non-scaling-stroke; }
+.react-flow__node:focus-visible { outline: none; }
+.react-flow__controls { box-shadow: none; border: 1px solid var(--rule); border-radius: 6px; overflow: clip; }
+.react-flow__controls-button { width: 32px; height: 32px; }
+.react-flow__controls-button:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.react-flow__minimap { border: 1px solid var(--rule); border-radius: 6px; overflow: clip; }
+
+/* ---------- Sonner, on the tokens ---------- */
+[data-sonner-toaster] [data-sonner-toast] {
+  font-family: var(--font-sans);
+  border-radius: 10px;
+  box-shadow: var(--shadow-pop);
+}
+[data-sonner-toaster] [data-sonner-toast] [data-title] { font-weight: 500; font-size: 0.9375rem; }
+[data-sonner-toaster] [data-sonner-toast] [data-description] { color: var(--ink-2); font-size: 0.875rem; }
+[data-sonner-toaster] [data-sonner-toast] [data-button] {
+  height: 28px; border-radius: 6px; padding-inline: 12px; font-weight: 500; font-size: 0.8125rem;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+[data-sonner-toaster] [data-sonner-toast] [data-button]:not([data-cancel]) { background: var(--ink); color: var(--paper); }
+[data-sonner-toaster] [data-sonner-toast] [data-button]:not([data-cancel]):hover { background: var(--primary-hover); }
+[data-sonner-toaster] [data-sonner-toast] [data-cancel] { background: var(--paper-3); color: var(--ink); }
+[data-sonner-toaster] [data-sonner-toast] [data-button]:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; box-shadow: none; }
+
+/* ---------- Reader: official doc sections, one calm reading layout for every technology ---------- */
+.doc-prose { font-size: 1.0625rem; line-height: 1.7; color: var(--ink); max-width: 68ch; }
+.doc-prose > * + * { margin-top: 1em; }
+.doc-prose h3, .doc-prose h4, .doc-prose h5 { font-weight: 500; letter-spacing: -0.015em; line-height: 1.25; margin-top: 1.75em; }
+.doc-prose h3 { font-size: 1.375rem; } .doc-prose h4 { font-size: 1.1875rem; } .doc-prose h5 { font-size: 1.0625rem; }
+.doc-prose a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 0.2em; }
+.doc-prose a:hover { text-decoration-color: var(--target); }
+.doc-prose a[data-concept] { color: var(--learn-ink); text-decoration-color: color-mix(in oklab, var(--learn) 45%, transparent); }
+.doc-prose a[data-concept]:hover { text-decoration-color: var(--learn); }
+.doc-prose code { font-family: var(--font-mono); font-size: 0.875em; background: var(--paper-3); border-radius: 4px; padding: 0.1em 0.35em; }
+.doc-prose pre { font-family: var(--font-mono); font-size: 0.875rem; line-height: 1.65; background: var(--paper-2); border: 1px solid var(--rule); border-radius: 10px; padding: 1rem 1.125rem; overflow-x: auto; tab-size: 4; }
+.doc-prose pre code { background: none; padding: 0; font-size: inherit; }
+.doc-prose ul, .doc-prose ol { padding-left: 1.4em; } .doc-prose ul { list-style: disc; } .doc-prose ol { list-style: decimal; }
+.doc-prose li + li { margin-top: 0.35em; }
+.doc-prose blockquote { border-left: 2px solid var(--rule-2); padding: 0.125rem 0 0.125rem 1rem; color: var(--ink-2); }
+.doc-prose table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.doc-prose th, .doc-prose td { border-bottom: 1px solid var(--rule); padding: 0.5rem 0.75rem 0.5rem 0; text-align: left; vertical-align: top; }
+.doc-prose th { font-weight: 500; color: var(--ink-2); }
