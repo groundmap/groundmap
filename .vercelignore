@@ -3,3 +3,6 @@
 .vercel/
 node_modules/
 dist/
+docs/
+.hallmark/
+.github/

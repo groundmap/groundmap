@@ -6,6 +6,10 @@ next-env.d.ts
 src/generated/
 *.log
 .DS_Store
-.claude/settings.local.json
 .vercel
 .env*
+
+# Local tools and old build output
+dist/
+.claude/
+.hallmark/
