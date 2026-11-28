@@ -5,7 +5,7 @@ import { REPO } from '@/lib/utils';
 import { buttonVariants } from '@/components/ui/button';
 import { Tag } from '@/components/ui/tag';
 import { graph, hrefOf, nameOf, shortUrl, stats } from '@/lib/data';
-import { cn } from '@/lib/utils';
+import { textFragmentUrl } from '@/lib/learn';
 
 export const metadata: Metadata = {
   title: 'Check a step',
@@ -21,6 +21,8 @@ const STEPS = [
 
 export default function ContributePage() {
   const requires = graph.edges.filter(e => e.type === 'requires').sort((a, b) => graph.order[a.from] - graph.order[b.from]);
+  // The earliest unchecked step in learning order: the one a learner meets first.
+  const next = requires.find(e => e.status !== 'verified' && e.evidence);
 
   return (
     <div className="wrap py-12 sm:py-16">
@@ -28,7 +30,7 @@ export default function ContributePage() {
         <div>
           <h1 className="text-h1">Check a step in a minute</h1>
           <p className="mt-3 max-w-[52ch] text-lead text-ink-2">
-            One wrong step costs a learner more than ten missing ones. Every step waits for a person to check it against the official docs.
+            A wrong step sends a learner the wrong way, so every step waits for a person to check it against the official docs. {stats.verified} of {stats.requires} are checked so far.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a href={`${REPO}/edit/main/data/go.yaml`} className={buttonVariants({ size: 'lg' })}>
@@ -38,17 +40,26 @@ export default function ContributePage() {
             <a href={`${REPO}/blob/main/CONTRIBUTING.md`} className={buttonVariants({ variant: 'ghost', size: 'lg' })}>Contributing guide</a>
           </div>
         </div>
-        <div className="rounded-xl border border-rule bg-paper p-5">
-          <p className="num text-[2.5rem] leading-none font-medium tracking-[-0.03em]">
-            {stats.verified}<span className="text-ink-3"> of {stats.requires}</span>
-          </p>
-          <p className="mt-2 text-[0.9375rem] text-ink-2">steps checked by a person</p>
-          <div className="mt-4 flex flex-wrap gap-0.5" aria-hidden="true">
-            {requires.map(e => (
-              <span key={`${e.to}-${e.from}`} className={cn('h-1.5 w-4 rounded-full', e.status === 'verified' ? 'bg-known' : 'bg-rule-2')} />
-            ))}
-          </div>
-        </div>
+        {next && (
+          <figure className="overflow-clip rounded-xl border border-rule bg-paper">
+            <figcaption className="border-b border-rule bg-paper-2 px-5 py-2.5 text-sm text-ink-3">A step to check now</figcaption>
+            <div className="px-5 py-4">
+              <p className="text-[1.0625rem]">
+                Learn <Link href={hrefOf(next.to)} className="link font-medium">{nameOf(next.to)}</Link> before <Link href={hrefOf(next.from)} className="link font-medium">{nameOf(next.from)}</Link>
+              </p>
+              {next.why && <p className="mt-1.5 text-[0.9375rem] text-ink-2">{next.why}</p>}
+              {next.evidence && (
+                <>
+                  <blockquote className="mt-3 border-l-2 border-rule-2 pl-3 text-sm leading-relaxed text-ink-2">“{next.evidence.quote}”</blockquote>
+                  <a href={textFragmentUrl(next.evidence.url, next.evidence.quote)} target="_blank" rel="noopener" className="link mt-3 inline-flex items-center gap-1 text-sm font-medium">
+                    Read it in context on {shortUrl(next.evidence.url).split('/')[0]}
+                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  </a>
+                </>
+              )}
+            </div>
+          </figure>
+        )}
       </div>
 
       <ol className="mt-14 grid overflow-clip rounded-xl border border-rule bg-paper md:grid-cols-2 lg:grid-cols-4">

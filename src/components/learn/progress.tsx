@@ -44,7 +44,7 @@ function PathRow({ id }: { id: string }) {
   return (
     <li className="border-b border-rule last:border-b-0 sm:odd:border-r sm:[&:nth-last-child(2):nth-child(odd)]:border-b-0">
       <Link href={hrefOf(id)} className="group flex min-h-14 items-center gap-4 px-4 transition-colors hover:bg-paper-2 active:bg-paper-3">
-        <span className="font-medium group-hover:underline group-hover:decoration-target group-hover:underline-offset-4">{nameOf(id)}</span>
+        <span className="flex items-baseline gap-2"><span className="font-medium group-hover:underline group-hover:decoration-target group-hover:underline-offset-4">{nameOf(id)}</span><span className="text-sm text-ink-3">{techOf(id)?.name}</span></span>
         <span className="num ml-auto text-right text-sm text-ink-3">
           {p.total === 0 ? 'Nothing to learn first' : p.next ? `${p.known} of ${p.total} known, next ${nameOf(p.next)}` : 'Ready to read'}
         </span>

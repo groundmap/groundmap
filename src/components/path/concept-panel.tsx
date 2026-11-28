@@ -83,12 +83,7 @@ export function ConceptPanel({ id, target, steps, levels, knownAll, onSelect, re
                 Read the official doc
               </Button>
             )}
-            <p className="flex min-w-0 flex-wrap items-center gap-x-3 text-[0.8125rem] text-ink-3">
-              <span className="truncate font-mono">{shortUrl(n.doc)}</span>
-              {readable(id) && (
-                <button type="button" onClick={() => openDoc(id, n.doc!)} className="link font-medium">Open the original</button>
-              )}
-            </p>
+            <p className="truncate font-mono text-[0.8125rem] text-ink-3">{shortUrl(n.doc)}</p>
           </div>
         )}
         <div className="grid gap-2">
@@ -103,9 +98,16 @@ export function ConceptPanel({ id, target, steps, levels, knownAll, onSelect, re
 
       <Section title="Learn first">
         {prereqs.length ? (
+          <>
+          {prereqs.some(e => e.status !== 'verified') && (
+            <p className="mb-2 text-[0.8125rem] text-ink-3">
+              {prereqs.every(e => e.status !== 'verified') ? 'These steps are' : 'Some of these steps are'} not yet checked by a person. Each one quotes its source.
+            </p>
+          )}
           <ul className="border-t border-rule">
             {prereqs.map(e => <Row key={e.to} other={e.to} edge={e} note={stateOf(e.to) === 'known' ? 'Known' : 'To learn'} state={stateOf(e.to)} onSelect={onSelect} showWhy />)}
           </ul>
+          </>
         ) : (
           <p className="text-sm text-ink-3">Nothing. This is a starting point.</p>
         )}
@@ -185,9 +187,7 @@ function Row({ other, edge, note, state, onSelect, showWhy }: {
       {edge.evidence && (
         <details className="group/src pb-3 pl-7">
           <summary className="inline-flex min-h-7 cursor-pointer list-none items-center gap-2 rounded-sm text-sm text-ink-3 transition-colors hover:text-ink [&::-webkit-details-marker]:hidden">
-            {edge.status === 'verified'
-              ? <Tag tone="known">{edge.reviewer ? `Checked by @${edge.reviewer}` : 'Checked'}</Tag>
-              : <Tag tone="draft">Not yet checked</Tag>}
+            {edge.status === 'verified' && <Tag tone="known">{edge.reviewer ? `Checked by @${edge.reviewer}` : 'Checked'}</Tag>}
             Source
             <ChevronDown className="size-3.5 transition-transform duration-[var(--dur-micro)] group-open/src:rotate-180" aria-hidden="true" />
           </summary>

@@ -39,7 +39,7 @@ const MapCard = memo(function MapCard({ data }: NodeProps<MapNode>) {
       )}
       style={{ width: NODE_W, height: NODE_H }}
     >
-      <span className="truncate text-[0.9375rem] leading-tight">{data.label}</span>
+      <span className={cn('text-[0.9375rem] leading-tight', data.sub ? 'truncate' : 'line-clamp-2')}>{data.label}</span>
       {data.sub && <span className={cn('truncate text-[0.8125rem]', data.kind === 'goal' ? 'text-paper/70' : 'text-ink-3')}>{data.sub}</span>}
       <Handle type="target" position={Position.Left} isConnectable={false} className="!pointer-events-none !opacity-0" />
       <Handle type="source" position={Position.Right} isConnectable={false} className="!pointer-events-none !opacity-0" />
@@ -188,7 +188,7 @@ function Explorer() {
         )}
       </Panel>
       {c && (
-        <Panel position="top-right" className="!m-4 w-[min(340px,calc(100vw-2rem))] rounded-xl border border-rule bg-paper p-5 shadow-[var(--shadow-pop)]">
+        <Panel position="bottom-right" className="!m-4 w-[min(340px,calc(100vw-2rem))] rounded-xl border border-rule bg-paper p-5 shadow-[var(--shadow-pop)]">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-sm text-ink-3">{c.type === 'concept' ? techOf(c.id)?.name : KIND_LABEL[c.type as Kind]}</p>
@@ -205,7 +205,7 @@ function Explorer() {
           </div>
         </Panel>
       )}
-      <Panel position="bottom-right" className="!m-4 hidden flex-wrap gap-x-4 gap-y-1 rounded-md border border-rule bg-paper px-3 py-2 text-[0.8125rem] text-ink-3 sm:flex">
+      <Panel position="top-right" className="!m-4 hidden max-w-[calc(100vw-26rem)] flex-wrap gap-x-4 gap-y-1 rounded-md border border-rule bg-paper px-3 py-2 text-[0.8125rem] text-ink-3 sm:flex">
         <span className="flex items-center gap-1.5"><span className="size-3 rounded-sm bg-ink" />Goal</span>
         <span className="flex items-center gap-1.5"><span className="size-3 rounded-sm border-[1.5px] border-ink-3" />Skill</span>
         <span className="flex items-center gap-1.5"><span className="size-3 rounded-sm border border-rule-2 bg-paper" />Concept</span>

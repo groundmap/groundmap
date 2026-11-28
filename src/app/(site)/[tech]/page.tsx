@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, ChevronRight } from 'lucide-react';
 import { StageBoard } from '@/components/learn/stage-board';
 import { SearchButton } from '@/components/search-button';
 import { buttonVariants } from '@/components/ui/button';
@@ -9,6 +9,8 @@ import {
   conceptsOf, edgesTo, goalHref, goalsOf, graph, hrefOf, node, plural, shortUrl, skillHref, skills, skillsOf, slugOf, technologies,
 } from '@/lib/data';
 import { cn } from '@/lib/utils';
+import { directRequires } from '@/lib/graph';
+import { layered } from '@/lib/layout';
 
 type Params = { tech: string };
 
@@ -35,6 +37,8 @@ export default async function TechPage({ params }: { params: Promise<Params> }) 
   const ids = new Set(items.map(c => c.id));
   const requires = graph.edges.filter(e => e.type === 'requires' && ids.has(e.from));
   const verified = requires.filter(e => e.status === 'verified').length;
+  const ordered = [...items].sort((a, b) => graph.order[a.id] - graph.order[b.id]).map(c => c.id);
+  const stageCount = Math.max(0, ...[...layered(ordered, id => directRequires(graph, id)).placed.values()].map(p => p.layer + 1));
   const topics = [
     ...skills
       .map(s => ({ id: s.id, name: s.name, summary: s.summary, items: edgesTo(s.id, 'implements').map(e => e.from).filter(id => ids.has(id)) }))
@@ -47,6 +51,13 @@ export default async function TechPage({ params }: { params: Promise<Params> }) 
     <div className="wrap py-12 sm:py-16">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
         <div>
+          <nav aria-label="Breadcrumb" className="mb-4">
+            <ol className="flex items-center gap-1 text-sm text-ink-3">
+              <li><Link href="/explore" className="rounded-sm transition-colors hover:text-ink">All concepts</Link></li>
+              <li aria-hidden="true"><ChevronRight className="size-3.5" /></li>
+              <li aria-current="page" className="text-ink-2">{t.name}</li>
+            </ol>
+          </nav>
           <h1 className="text-h1">{t.name}</h1>
           <p className="mt-3 max-w-[52ch] text-lead text-ink-2">{t.summary}</p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -65,19 +76,21 @@ export default async function TechPage({ params }: { params: Promise<Params> }) 
             <dd className="num mt-1 text-[1.75rem] leading-none font-medium tracking-[-0.02em]">{items.length}</dd>
           </div>
           <div className="p-4">
-            <dt className="text-sm text-ink-3">Learning order checked by a person</dt>
-            <dd className="mt-1 text-[0.9375rem]">
-              {verified
-                ? <span className="num text-[1.75rem] leading-none font-medium tracking-[-0.02em]">{verified}<span className="text-ink-3"> of {requires.length} links</span></span>
-                : <>Not yet. <Link href="/contribute" className="link font-medium">Help check it</Link></>}
-            </dd>
+            <dt className="text-sm text-ink-3">Stages, basics first</dt>
+            <dd className="num mt-1 text-[1.75rem] leading-none font-medium tracking-[-0.02em]">{stageCount}</dd>
           </div>
           {t.doc && <p className="col-span-2 truncate border-t border-rule px-4 py-2.5 font-mono text-[0.8125rem] text-ink-3">{shortUrl(t.doc)}</p>}
         </dl>
       </div>
 
       <section aria-labelledby="order" className="mt-14">
-        <h2 id="order" className="text-h2">Learning order</h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <h2 id="order" className="text-h2">Learning order</h2>
+          <p className="text-sm text-ink-3">
+            {verified ? `${verified} of ${requires.length} steps checked by a person.` : 'Not yet checked by a person.'}{' '}
+            <Link href="/contribute" className="link font-medium">Help check it</Link>
+          </p>
+        </div>
         <div className="mt-3">
           <StageBoard ids={items.map(c => c.id)} />
         </div>

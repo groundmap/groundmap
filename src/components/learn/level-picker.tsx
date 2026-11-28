@@ -45,7 +45,7 @@ export function LevelPicker({
               checked && l.value === 0 && 'bg-paper text-ink shadow-[0_0_0_1px_var(--rule-2)] hover:bg-paper',
             )}
           >
-            {compact ? ['New', 'Read it', 'Can explain', 'Used it'][i] : l.label}
+            {l.label}
           </button>
         );
       })}

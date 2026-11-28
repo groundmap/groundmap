@@ -4,7 +4,7 @@ import { SearchButton } from '@/components/search-button';
 import { ConceptTable } from '@/components/concept-table';
 import { YourPaths } from '@/components/learn/progress';
 import {
-  conceptsOf, graph, implementationsOf, listOf, plural, skillHref, skills, slugOf, stats, surveyedTechs, techHref, technologies,
+  conceptsOf, graph, implementationsOf, plural, skillHref, skills, slugOf, stats, surveyedTechs, techHref, technologies,
 } from '@/lib/data';
 
 export const metadata: Metadata = {
@@ -19,7 +19,7 @@ export default function ExplorePage() {
         <div>
           <h1 className="text-h1">All concepts</h1>
           <p className="mt-3 max-w-[56ch] text-lead text-ink-2">
-            {plural(stats.concepts, 'concept')} in {technologies.length === 1 ? '1 technology' : `${technologies.length} technologies`}, grouped into {plural(stats.skills, 'skill')}.
+            {plural(stats.concepts, 'concept')} with a learning order, each linked to its official doc. On the map so far: {surveyedTechs()}.
           </p>
         </div>
         <SearchButton label="Search concepts" variant="outline" />
@@ -27,55 +27,41 @@ export default function ExplorePage() {
 
       <div className="mt-12"><YourPaths /></div>
 
-      <div className="mt-12 grid gap-10 lg:grid-cols-2">
-        <section aria-labelledby="techs">
-          <h2 id="techs" className="text-h3">Technologies</h2>
-          <ul className="mt-3 overflow-clip rounded-xl border border-rule bg-paper">
-            {technologies.map(t => (
-              <li key={t.id} className="border-b border-rule last:border-b-0">
-                <Link href={techHref(t.id)} className="group flex min-h-14 items-center gap-4 px-4 transition-colors hover:bg-paper-2 active:bg-paper-3">
-                  <span className="font-medium group-hover:underline group-hover:decoration-target group-hover:underline-offset-4">{t.name}</span>
-                  <span className="num ml-auto text-sm text-ink-3">{plural(conceptsOf(t.id).length, 'concept')}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 text-sm text-ink-3">
-            On the map so far: {surveyedTechs()}. <Link href="/contribute#add-a-technology" className="link font-medium">Add a technology</Link>
-          </p>
-        </section>
-        <section aria-labelledby="skills">
-          <h2 id="skills" className="text-h3">Skills</h2>
-          <ul className="mt-3 overflow-clip rounded-xl border border-rule bg-paper">
-            {skills.map(s => {
-              const impl = implementationsOf(s.id);
-              return (
-                <li key={s.id} className="border-b border-rule last:border-b-0">
-                  <Link href={skillHref(s.id)} className="group flex min-h-14 items-center gap-4 px-4 transition-colors hover:bg-paper-2 active:bg-paper-3">
-                    <span className="font-medium group-hover:underline group-hover:decoration-target group-hover:underline-offset-4">{s.name}</span>
-                    <span className="ml-auto text-right text-sm text-ink-3">{impl.length ? `In ${listOf(impl.map(g => g.tech.name))}` : 'Not mapped yet'}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      </div>
-
+      {/* The concepts themselves lead; this page is for finding one. */}
       {technologies.map(t => {
         const items = [...conceptsOf(t.id)].sort((a, b) => graph.order[a.id] - graph.order[b.id]);
         if (!items.length) return null;
         return (
-          <section key={t.id} aria-labelledby={`all-${slugOf(t.id)}`} className="mt-16 grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)] lg:gap-10">
-            <div>
-              <h2 id={`all-${slugOf(t.id)}`} className="text-h3">Every {t.name} concept</h2>
-              <p className="mt-1.5 max-w-[32ch] text-[0.9375rem] text-ink-3">In learning order, basics first.</p>
-              <Link href={techHref(t.id)} className="link mt-3 inline-block text-[0.9375rem] font-medium">Open {t.name}</Link>
+          <section key={t.id} aria-labelledby={`all-${slugOf(t.id)}`} className="mt-12">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+              <h2 id={`all-${slugOf(t.id)}`} className="text-h2">{t.name}</h2>
+              <Link href={techHref(t.id)} className="link text-[0.9375rem] font-medium">See {t.name}’s learning order</Link>
             </div>
-            <ConceptTable items={items} />
+            <p className="mt-1.5 text-[0.9375rem] text-ink-3">{plural(items.length, 'concept')}, basics first.</p>
+            <div className="mt-4"><ConceptTable items={items} /></div>
           </section>
         );
       })}
+
+      <section aria-labelledby="skills" className="mt-16 border-t border-rule pt-10">
+        <h2 id="skills" className="text-h3">Browse by skill</h2>
+        <p className="mt-1.5 max-w-[60ch] text-[0.9375rem] text-ink-3">Ideas that exist in every language, each linked to how a technology does it.</p>
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {skills.map(s => (
+            <li key={s.id}>
+              <Link href={skillHref(s.id)} className="inline-flex h-9 items-center gap-2 rounded-md border border-rule-2 bg-paper px-3 font-medium transition-colors duration-[var(--dur-micro)] hover:border-ink-3 hover:bg-paper-2 active:bg-paper-3">
+                {s.name}
+                <span className="num text-sm font-normal text-ink-3">{implementationsOf(s.id).reduce((n, g) => n + g.concepts.length, 0)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <p className="mt-12 text-[0.9375rem] text-ink-2">
+        Want a learning map for another technology? Any technology with official docs can have one.{' '}
+        <Link href="/contribute#add-a-technology" className="link font-medium">Add the next one</Link>
+      </p>
     </div>
   );
 }

@@ -1,12 +1,12 @@
 'use client';
-// The docs directory: every official doc set, filterable as you type, with how much of each is on the map.
+// The docs directory: every official doc set, filterable as you type, grouped by field.
+// Each set links to its source; a set with a learning map says so, and nothing else repeats per row.
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Search } from 'lucide-react';
 import { REPO } from '@/lib/utils';
 import { Segmented } from '@/components/ui/segmented';
-import { Tag } from '@/components/ui/tag';
-import { catalog, conceptsOf, docCategories, plural, techFor, techHref, type DocSet } from '@/lib/data';
+import { catalog, conceptsOf, docCategories, plural, surveyedTechs, techFor, techHref, type DocSet } from '@/lib/data';
 
 export function DocsDirectory() {
   const [q, setQ] = useState('');
@@ -18,7 +18,7 @@ export function DocsDirectory() {
 
   return (
     <>
-      <div className="mt-10 grid gap-4 border-b border-rule pb-6">
+      <div className="mt-10 grid grid-cols-1 gap-4">
         <label className="relative block max-w-xl">
           <span className="sr-only">Filter the docs</span>
           <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-3" aria-hidden="true" />
@@ -30,19 +30,43 @@ export function DocsDirectory() {
             className="h-11 w-full rounded-md border border-rule-2 bg-paper pr-4 pl-10 text-base text-ink transition-[border-color] duration-[var(--dur-micro)] placeholder:text-ink-3 hover:border-ink-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           />
         </label>
-        <Segmented label="Field" value={cat} onChange={setCat} options={[{ value: 'all', label: 'All fields' }, ...docCategories.map(c => ({ value: c, label: c }))]} />
-        <p className="text-sm text-ink-3" aria-live="polite">{plural(shown.length, 'doc set')}</p>
+        <Segmented
+          label="Field"
+          value={cat}
+          onChange={setCat}
+          options={[
+            { value: 'all', label: <>All<span className="num text-ink-3">{catalog.length}</span></> },
+            ...docCategories.map(c => ({ value: c, label: <>{c}<span className="num text-ink-3">{catalog.filter(d => d.category === c).length}</span></> })),
+          ]}
+        />
+      </div>
+
+      <div className="mt-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-y border-rule py-3 text-sm">
+        <p className="text-ink-3" aria-live="polite">{q || cat !== 'all' ? `${plural(shown.length, 'doc set')} shown` : plural(shown.length, 'doc set')}</p>
+        <p className="text-ink-2">
+          Learning maps so far: {surveyedTechs()}.{' '}
+          <a href={`${REPO}/issues/new?template=add-source.yml`} className="link font-medium">Suggest the next one</a>
+        </p>
       </div>
 
       <div className="mt-10 grid gap-12">
-        {docCategories.filter(c => shown.some(d => d.category === c)).map(c => (
-          <section key={c} aria-labelledby={`cat-${c}`} className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)] lg:gap-10">
-            <h2 id={`cat-${c}`} className="text-h3 lg:pt-3">{c}</h2>
-            <ul className="overflow-clip rounded-xl border border-rule bg-paper">
-              {shown.filter(d => d.category === c).map(d => <DocRow key={d.id} d={d} />)}
-            </ul>
-          </section>
-        ))}
+        {docCategories.filter(c => shown.some(d => d.category === c)).map(c => {
+          const sets = shown.filter(d => d.category === c);
+          return (
+            <section key={c} aria-labelledby={`cat-${c}`}>
+              <h2 id={`cat-${c}`} className="flex items-baseline gap-2.5 text-h3">
+                {c}
+                <span className="num text-sm font-normal text-ink-3">{sets.length}</span>
+              </h2>
+              <ul className="mt-3 grid grid-cols-1 gap-px overflow-clip rounded-xl border border-rule bg-rule sm:grid-cols-2 lg:grid-cols-3">
+                {sets.map(d => <DocCell key={d.id} d={d} />)}
+                {/* Fill the last row, so the grid never shows empty grey cells. */}
+                {Array.from({ length: (3 - (sets.length % 3)) % 3 }, (_, i) => <li key={`f${i}`} aria-hidden="true" className="hidden bg-paper lg:block" />)}
+                {sets.length % 2 === 1 && <li aria-hidden="true" className="hidden bg-paper sm:block lg:hidden" />}
+              </ul>
+            </section>
+          );
+        })}
         {!shown.length && (
           <div className="rounded-xl border border-dashed border-rule-2 p-8 text-center">
             <p className="font-medium">No doc set matches “{q}”.</p>
@@ -56,37 +80,23 @@ export function DocsDirectory() {
   );
 }
 
-function DocRow({ d }: { d: DocSet }) {
+function DocCell({ d }: { d: DocSet }) {
   const tech = techFor(d.id);
   const mapped = tech ? conceptsOf(tech.id).length : 0;
   const u = new URL(d.url);
   return (
-    <li className="grid gap-x-6 gap-y-2 border-b border-rule px-4 py-3.5 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-      <div className="min-w-0">
-        <a href={d.url} target="_blank" rel="noopener" className="group inline-flex items-center gap-1.5 font-medium">
-          <span className="group-hover:underline group-hover:decoration-target group-hover:underline-offset-4">{d.name}</span>
-          <ArrowUpRight className="size-3.5 shrink-0 text-ink-3" aria-hidden="true" />
-        </a>
-        <p className="truncate font-mono text-[0.8125rem] text-ink-3">{u.host + u.pathname.replace(/\/$/, '')}</p>
-      </div>
-      <div className="flex flex-wrap items-center gap-3 text-sm">
-        {mapped ? (
-          <Link href={techHref(tech!.id)} className="inline-flex items-center gap-2 rounded-sm">
-            <Tag tone="known">{plural(mapped, 'concept')} mapped</Tag>
-            <span className="link font-medium">Open</span>
-          </Link>
-        ) : (
-          <>
-            <span className="text-ink-3">Not mapped yet</span>
-            <a
-              href={`${REPO}/issues/new?template=add-source.yml&name=${encodeURIComponent(d.name)}&url=${encodeURIComponent(d.url)}`}
-              className="link font-medium"
-            >
-              Help map it
-            </a>
-          </>
-        )}
-      </div>
+    <li className="relative flex min-h-20 flex-col justify-center gap-0.5 bg-paper px-4 py-3 transition-colors duration-[var(--dur-micro)] has-[a:hover]:bg-paper-2">
+      <a href={d.url} target="_blank" rel="noopener" className="group inline-flex w-fit items-center gap-1.5 font-medium after:absolute after:inset-0">
+        <span className="group-hover:underline group-hover:decoration-target group-hover:underline-offset-4">{d.name}</span>
+        <ArrowUpRight className="size-3.5 shrink-0 text-ink-3" aria-hidden="true" />
+        <span className="sr-only">, opens in a new tab</span>
+      </a>
+      <p className="truncate font-mono text-[0.8125rem] text-ink-3">{u.host + u.pathname.replace(/\/$/, '')}</p>
+      {mapped > 0 && (
+        <Link href={techHref(tech!.id)} className="relative z-10 mt-1.5 inline-flex h-6 w-fit items-center gap-1 rounded-sm border border-known/40 bg-known-soft px-1.5 text-[0.8125rem] font-medium text-known-ink transition-colors hover:border-known">
+          Learning map, {plural(mapped, 'concept')}
+        </Link>
+      )}
     </li>
   );
 }

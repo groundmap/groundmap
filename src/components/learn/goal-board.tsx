@@ -49,15 +49,23 @@ export function GoalBoard({ sections: allSections }: { sections: GoalSection[] }
         />
       )}
       <div className="mt-10 grid overflow-clip rounded-xl border border-rule bg-paper lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <div className="p-6 sm:p-8">
-          <p className="num text-[3rem] leading-none font-medium tracking-[-0.03em]">
-            {knownCount}<span className="text-ink-3"> of {all.length}</span>
-          </p>
-          <p className="mt-2 text-[0.9375rem] text-ink-2">concepts in this goal you can explain</p>
-          <div className="mt-4 flex flex-wrap gap-0.5" aria-hidden="true">
-            {all.map(id => <span key={id} className={cn('h-1.5 w-3.5 rounded-full', knownAll.has(id) ? 'bg-known' : 'bg-rule-2')} />)}
+        {/* A first visit leads with what the goal holds; a big count only appears once there is progress to show. */}
+        {knownCount ? (
+          <div className="p-6 sm:p-8">
+            <p className="num text-[3rem] leading-none font-medium tracking-[-0.03em]">
+              {knownCount}<span className="text-ink-3"> of {all.length}</span>
+            </p>
+            <p className="mt-2 text-[0.9375rem] text-ink-2">concepts in this goal you can explain</p>
+            <div className="mt-4 flex flex-wrap gap-0.5" aria-hidden="true">
+              {all.map(id => <span key={id} className={cn('h-1.5 w-3.5 rounded-full', knownAll.has(id) ? 'bg-known' : 'bg-rule-2')} />)}
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="p-6 sm:p-8">
+            <p className="text-[1.375rem] leading-snug font-medium tracking-[-0.015em]">{all.length} concepts, in the order to learn them</p>
+            <p className="mt-2 max-w-[40ch] text-[0.9375rem] text-ink-2">Mark what you already know on any concept page, and your progress shows here.</p>
+          </div>
+        )}
         {next ? (
           <div className="border-t border-rule bg-paper-2 p-6 sm:p-8 lg:border-t-0 lg:border-l">
             <p className="text-sm text-ink-3">Next up</p>

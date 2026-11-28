@@ -48,7 +48,7 @@ export default function Home() {
 
       {/* Why it exists: the problem in the reader's words, next to what Groundmap does about it. */}
       <section aria-labelledby="why-title" className="wrap py-20 lg:py-28">
-        <h2 id="why-title" className="text-h2">Why Groundmap</h2>
+        <h2 id="why-title" className="text-h2">Learning from docs, without the guesswork</h2>
         <div className="mt-8 overflow-clip rounded-xl border border-rule bg-paper">
           <table className="w-full table-fixed border-collapse text-left">
             <thead className="border-b border-rule bg-paper-2 text-[0.8125rem] text-ink-3">
@@ -121,14 +121,15 @@ export default function Home() {
       </section>
 
       {/* Who it is for: four real situations, each pointing at the part of the product that serves it. */}
-      <section aria-labelledby="who-title" className="wrap py-20 lg:py-28">
-        <h2 id="who-title" className="text-h2">Built for the moment you get stuck</h2>
-        <ul className="mt-8 grid gap-px overflow-clip rounded-xl border border-rule bg-rule sm:grid-cols-2">
+      {/* An open ruled list, not another bordered box: the page's rhythm changes here. */}
+      <section aria-labelledby="who-title" className="wrap grid gap-x-16 gap-y-8 py-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:py-32">
+        <h2 id="who-title" className="max-w-[14ch] text-h2">Built for the moment you get stuck</h2>
+        <ul className="border-t border-rule">
           {USES.map(u => (
-            <li key={u.title} className="flex flex-col bg-paper p-6">
-              <h3 className="text-[1.1875rem] font-medium tracking-[-0.012em]">{u.title}</h3>
-              <p className="mt-1.5 max-w-[46ch] flex-1 text-[0.9375rem] text-ink-2">{u.text}</p>
-              <Link href={u.href} className="link mt-4 w-fit text-sm font-medium">{u.link}</Link>
+            <li key={u.title} className="grid gap-x-8 gap-y-1.5 border-b border-rule py-5 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_auto] sm:items-baseline">
+              <h3 className="text-[1.0625rem] font-medium tracking-[-0.01em]">{u.title}</h3>
+              <p className="max-w-[48ch] text-[0.9375rem] text-ink-2">{u.text}</p>
+              <Link href={u.href} className="link w-fit text-sm font-medium whitespace-nowrap">{u.link}</Link>
             </li>
           ))}
         </ul>
