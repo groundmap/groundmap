@@ -11,6 +11,8 @@ import { cn } from '@/lib/utils';
 export const REPO = 'https://github.com/groundmap/groundmap';
 
 const LINKS = [
+  { href: '/docs', label: 'Docs' },
+  { href: '/map', label: 'Map' },
   { href: '/explore', label: 'Explore' },
   { href: '/goals', label: 'Goals' },
   { href: '/contribute', label: 'Contribute' },

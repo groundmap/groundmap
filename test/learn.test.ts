@@ -36,3 +36,13 @@ test('why is validated as one short sentence on requires edges', () => {
   assert.deepEqual(validate(withWhy('Because b is built on a.')), []);
   assert.match(validate(withWhy('short')).join('\n'), /why must be one sentence/);
 });
+
+test('reviewer credit: a GitHub handle, and only on verified edges', () => {
+  const base: RawNode = { id: 'a', type: 'concept', name: 'a', summary: 'a', doc: 'https://example.com' };
+  const edge = (status: 'draft' | 'verified', reviewer: string): RawNode[] => [base, {
+    ...base, id: 'b', edges: [{ type: 'requires', target: 'a', status, reviewer, evidence: { url: 'https://example.com', quote: 'a quote here' } }],
+  }];
+  assert.deepEqual(validate(edge('verified', 'octo-cat')), []);
+  assert.match(validate(edge('verified', 'not a handle!')).join('\n'), /GitHub handle/);
+  assert.match(validate(edge('draft', 'octo-cat')).join('\n'), /only a verified edge/);
+});

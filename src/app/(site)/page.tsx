@@ -95,9 +95,11 @@ export default function Home() {
       <section aria-labelledby="gazetteer-title" className={cn(wrap, 'py-24 lg:py-32')}>
         <div className="flex flex-wrap items-end justify-between gap-6">
           <h2 id="gazetteer-title" className="text-(length:--text-section) leading-(--text-section--line-height)">Start from any concept</h2>
-          <Link href="/explore" className="text-[0.9375rem] font-medium underline decoration-rule-2 underline-offset-4 hover:decoration-signal">
-            All {stats.concepts} concepts
-          </Link>
+          <span className="flex flex-wrap gap-x-5 gap-y-1">
+            <Link href="/docs" className="text-[0.9375rem] font-medium underline decoration-rule-2 underline-offset-4 hover:decoration-signal">Every doc set</Link>
+            <Link href="/map" className="text-[0.9375rem] font-medium underline decoration-rule-2 underline-offset-4 hover:decoration-signal">The whole map</Link>
+            <Link href="/explore" className="text-[0.9375rem] font-medium underline decoration-rule-2 underline-offset-4 hover:decoration-signal">All {stats.concepts} concepts</Link>
+          </span>
         </div>
         <table className="mt-10 w-full border-collapse text-left">
           <thead>

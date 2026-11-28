@@ -1,0 +1,56 @@
+# The docs directory: official documentation sets, across every field.
+# One entry per doc set: a slug id, its name, a category, and the official URL. Nothing else is claimed here.
+# When a technology node `tech/<id>` exists in data/, the directory shows how much of it is mapped.
+# Add a doc set with a pull request; schema checks run in CI (npm run check).
+
+- { id: go, name: Go, category: Languages, url: "https://go.dev/doc/" }
+- { id: python, name: Python, category: Languages, url: "https://docs.python.org/3/" }
+- { id: javascript, name: JavaScript (MDN), category: Languages, url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript" }
+- { id: typescript, name: TypeScript, category: Languages, url: "https://www.typescriptlang.org/docs/" }
+- { id: rust, name: Rust, category: Languages, url: "https://doc.rust-lang.org/book/" }
+- { id: java, name: Java, category: Languages, url: "https://docs.oracle.com/en/java/" }
+- { id: csharp, name: "C#", category: Languages, url: "https://learn.microsoft.com/en-us/dotnet/csharp/" }
+- { id: kotlin, name: Kotlin, category: Languages, url: "https://kotlinlang.org/docs/home.html" }
+- { id: swift, name: Swift, category: Languages, url: "https://docs.swift.org/swift-book/" }
+- { id: ruby, name: Ruby, category: Languages, url: "https://www.ruby-lang.org/en/documentation/" }
+- { id: php, name: PHP, category: Languages, url: "https://www.php.net/docs.php" }
+
+- { id: html-css, name: HTML and CSS (MDN), category: Web platform, url: "https://developer.mozilla.org/en-US/docs/Web" }
+- { id: http, name: HTTP (MDN), category: Web platform, url: "https://developer.mozilla.org/en-US/docs/Web/HTTP" }
+
+- { id: nodejs, name: Node.js, category: Runtimes and frameworks, url: "https://nodejs.org/docs/latest/api/" }
+- { id: deno, name: Deno, category: Runtimes and frameworks, url: "https://docs.deno.com/" }
+- { id: react, name: React, category: Runtimes and frameworks, url: "https://react.dev/learn" }
+- { id: nextjs, name: Next.js, category: Runtimes and frameworks, url: "https://nextjs.org/docs" }
+- { id: vue, name: Vue, category: Runtimes and frameworks, url: "https://vuejs.org/guide/introduction.html" }
+- { id: svelte, name: Svelte, category: Runtimes and frameworks, url: "https://svelte.dev/docs" }
+- { id: angular, name: Angular, category: Runtimes and frameworks, url: "https://angular.dev/overview" }
+- { id: django, name: Django, category: Runtimes and frameworks, url: "https://docs.djangoproject.com/" }
+- { id: flask, name: Flask, category: Runtimes and frameworks, url: "https://flask.palletsprojects.com/" }
+- { id: fastapi, name: FastAPI, category: Runtimes and frameworks, url: "https://fastapi.tiangolo.com/" }
+- { id: spring-boot, name: Spring Boot, category: Runtimes and frameworks, url: "https://docs.spring.io/spring-boot/" }
+- { id: rails, name: Ruby on Rails, category: Runtimes and frameworks, url: "https://guides.rubyonrails.org/" }
+- { id: express, name: Express, category: Runtimes and frameworks, url: "https://expressjs.com/" }
+
+- { id: postgresql, name: PostgreSQL, category: Databases, url: "https://www.postgresql.org/docs/current/" }
+- { id: mysql, name: MySQL, category: Databases, url: "https://dev.mysql.com/doc/" }
+- { id: sqlite, name: SQLite, category: Databases, url: "https://www.sqlite.org/docs.html" }
+- { id: mongodb, name: MongoDB, category: Databases, url: "https://www.mongodb.com/docs/" }
+- { id: redis, name: Redis, category: Databases, url: "https://redis.io/docs/" }
+
+- { id: docker, name: Docker, category: Cloud and infrastructure, url: "https://docs.docker.com/" }
+- { id: kubernetes, name: Kubernetes, category: Cloud and infrastructure, url: "https://kubernetes.io/docs/home/" }
+- { id: terraform, name: Terraform, category: Cloud and infrastructure, url: "https://developer.hashicorp.com/terraform/docs" }
+- { id: aws, name: AWS, category: Cloud and infrastructure, url: "https://docs.aws.amazon.com/" }
+- { id: google-cloud, name: Google Cloud, category: Cloud and infrastructure, url: "https://cloud.google.com/docs" }
+- { id: azure, name: Azure, category: Cloud and infrastructure, url: "https://learn.microsoft.com/en-us/azure/" }
+- { id: nginx, name: nginx, category: Cloud and infrastructure, url: "https://nginx.org/en/docs/" }
+
+- { id: git, name: Git, category: Tools and workflow, url: "https://git-scm.com/doc" }
+- { id: github-actions, name: GitHub Actions, category: Tools and workflow, url: "https://docs.github.com/en/actions" }
+
+- { id: numpy, name: NumPy, category: Data and AI, url: "https://numpy.org/doc/stable/" }
+- { id: pandas, name: pandas, category: Data and AI, url: "https://pandas.pydata.org/docs/" }
+- { id: scikit-learn, name: scikit-learn, category: Data and AI, url: "https://scikit-learn.org/stable/user_guide.html" }
+- { id: pytorch, name: PyTorch, category: Data and AI, url: "https://pytorch.org/docs/stable/" }
+- { id: tensorflow, name: TensorFlow, category: Data and AI, url: "https://www.tensorflow.org/api_docs" }

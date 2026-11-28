@@ -1,0 +1,31 @@
+name: Suggest a prerequisite
+description: Something a learner should understand before this concept is missing from the map.
+title: "Suggest: "
+labels: [graph, prerequisite, suggestion]
+body:
+  - type: input
+    id: concept
+    attributes:
+      label: Concept id
+      description: The concept that needs it, as in the address bar, for example go/channels
+    validations:
+      required: true
+  - type: input
+    id: prerequisite
+    attributes:
+      label: What should come first
+      placeholder: e.g. go/goroutines, or a concept that is not on the map yet
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it comes first
+      description: One sentence on how the concept uses it.
+    validations:
+      required: true
+  - type: input
+    id: evidence
+    attributes:
+      label: Official doc link that shows it
+      description: The most specific URL, with a #anchor if there is one.

@@ -80,3 +80,11 @@ export const surveyedTechs = () => listOf(technologies.filter(t => conceptsOf(t.
 /** True when the concept's official section is available in Groundmap's reader. */
 export const readable = (id: string) => !!(byId.get(id) as (GraphNode & { readable?: boolean }) | undefined)?.readable;
 export const readHref = (id: string, forTarget?: string) => `/read/${id}${forTarget && forTarget !== id ? `?for=${encodeURIComponent(forTarget)}` : ''}`;
+
+// ---------- The docs directory ----------
+import catalogRaw from '@/generated/catalog.json';
+export interface DocSet { id: string; name: string; category: string; url: string }
+export const catalog = catalogRaw as DocSet[];
+export const docCategories = [...new Set(catalog.map(d => d.category))];
+/** The mapped technology for a doc set, when one exists (tech/<id>). */
+export const techFor = (docId: string) => byId.get(`tech/${docId}`);

@@ -6,7 +6,7 @@ import { BookOpen, Compass, HandHelping } from 'lucide-react';
 import {
   Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator,
 } from '@/components/ui/command';
-import { concepts, hrefOf, nameOf, plural, skillHref, skills, skillsOf, stepsBefore, techHref, techOf, technologies } from '@/lib/data';
+import { catalog, concepts, hrefOf, techFor, nameOf, plural, skillHref, skills, skillsOf, stepsBefore, techHref, techOf, technologies } from '@/lib/data';
 import { useStack } from '@/lib/known';
 
 const Ctx = createContext<{ open: () => void }>({ open: () => {} });
@@ -77,6 +77,14 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
             </CommandGroup>
           ))}
           <CommandSeparator />
+          <CommandGroup heading="Doc sets">
+            {catalog.map(d => (
+              <CommandItem key={d.id} value={`docs ${d.name} ${d.category}`} onSelect={() => { const t = techFor(d.id); if (t) go(techHref(t.id)); else { setOpen(false); window.open(d.url, '_blank', 'noopener'); } }}>
+                {d.name}
+                <span className="ml-auto text-xs text-ink-3">{techFor(d.id) ? 'Mapped' : d.category}</span>
+              </CommandItem>
+            ))}
+          </CommandGroup>
           <CommandGroup heading="Technologies">
             {technologies.map(t => <CommandItem key={t.id} value={`technology ${t.name}`} onSelect={() => go(techHref(t.id))}>{t.name}</CommandItem>)}
           </CommandGroup>
@@ -85,6 +93,8 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
           </CommandGroup>
           <CommandSeparator />
           <CommandGroup heading="Pages">
+            <CommandItem value="docs directory every doc set" onSelect={() => go('/docs')}><Compass />Every doc set</CommandItem>
+            <CommandItem value="whole map graph" onSelect={() => go('/map')}><Compass />The whole map</CommandItem>
             <CommandItem value="explore all concepts" onSelect={() => go('/explore')}><Compass />Explore every concept</CommandItem>
             <CommandItem value="contribute verify an edge" onSelect={() => go('/contribute')}><HandHelping />Verify an edge</CommandItem>
             <CommandItem value="home about groundmap" onSelect={() => go('/')}><BookOpen />About Groundmap</CommandItem>

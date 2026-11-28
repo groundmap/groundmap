@@ -7,7 +7,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { LevelPicker } from '@/components/learn/level-picker';
 import { changeLevel, openDoc } from '@/components/learn/actions';
 import { StateGlyph } from '@/components/path/state-glyph';
-import { REPO } from '@/components/site-header';
+import { ImproveThis } from '@/components/improve-this';
 import { edgesFrom, edgesTo, graph, hrefOf, implementationsOf, nameOf, node, readable, readHref, shortUrl, skillHref, techHref, techOf, versionLabel } from '@/lib/data';
 import type { Edge, PathStep } from '@/lib/graph';
 import { textFragmentUrl, type Level, type Levels } from '@/lib/learn';
@@ -156,12 +156,7 @@ export function ConceptPanel({ id, target, steps, levels, knownAll, onSelect, re
         </Section>
       )}
 
-      <a
-        href={`${REPO}/issues/new?template=wrong-prerequisite.yml&concept=${encodeURIComponent(id)}`}
-        className="text-sm text-ink-3 underline decoration-rule-2 underline-offset-4 hover:text-ink"
-      >
-        Is a prerequisite wrong or missing? Report it
-      </a>
+      <ImproveThis id={id} />
     </div>
   );
 }
@@ -197,7 +192,7 @@ function Row({ other, edge, note, state, onSelect, showWhy }: {
               'inline-flex items-center gap-1.5 rounded-md border px-1.5 py-0.5 text-xs font-medium',
               edge.status === 'verified' ? 'border-known text-known-ink' : 'border-dashed border-rule-2 bg-paper-2 text-ink-2',
             )}>
-              {edge.status === 'verified' ? 'Verified' : 'AI draft'}
+              {edge.status === 'verified' ? (edge.reviewer ? `Verified by @${edge.reviewer}` : 'Verified') : 'AI draft'}
             </span>
             The source
           </summary>

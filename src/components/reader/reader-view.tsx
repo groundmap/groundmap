@@ -9,6 +9,7 @@ import { LevelPicker } from '@/components/learn/level-picker';
 import { changeLevel } from '@/components/learn/actions';
 import { StateGlyph } from '@/components/path/state-glyph';
 import { Button } from '@/components/ui/button';
+import { ImproveThis } from '@/components/improve-this';
 import { edgesFrom, hrefOf, nameOf, node, readable, shortUrl, versionLabel } from '@/lib/data';
 import type { Level } from '@/lib/learn';
 import { closureOf, recordVisit, useKnown, useLevels } from '@/lib/known';
@@ -154,6 +155,8 @@ function Pane({ id, index, forTarget, onOpen, onClose }: { id: string; index: nu
             />
           </label>
         </section>
+
+        <ImproveThis id={id} />
 
         {section && (
           <footer className="border-t border-rule pt-4 text-sm text-ink-3">

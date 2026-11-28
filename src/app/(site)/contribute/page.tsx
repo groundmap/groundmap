@@ -104,7 +104,7 @@ export default function ContributePage() {
                       'inline-flex rounded-md border px-1.5 py-0.5 font-medium',
                       e.status === 'verified' ? 'border-known text-known-ink' : 'border-dashed border-rule-2 bg-paper-2 text-ink-2',
                     )}>
-                      {e.status === 'verified' ? 'Verified' : 'AI draft'}
+                      {e.status === 'verified' ? (e.reviewer ? `Verified by @${e.reviewer}` : 'Verified') : 'AI draft'}
                     </span>
                   </td>
                 </tr>
