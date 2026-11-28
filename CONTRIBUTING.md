@@ -53,9 +53,7 @@ The [docs directory](https://groundmap.vercel.app/docs) is `catalog/docs.yaml`. 
 
 ## Add a new doc source or language
 
-1. Add a registry file in [`sources/`](sources), using `go.yaml` as the template. Record the license of the docs.
-2. Add a `tech/<name>` node to `data/core.yaml` and a `data/<name>.yaml` file for its concepts.
-3. Link concepts to universal skills with `implements` edges. Add a new skill to `data/core.yaml` only if no existing one fits.
+Mapping a technology has its own step-by-step guide: [docs/MAPPING.md](docs/MAPPING.md). In short: register the source and its license in [`sources/`](sources), add a `tech/<name>` node and a `data/<name>.yaml` file, then add concepts and the links between them, each with evidence.
 
 Please open an issue first ("Add a doc source"), so we can agree on scope before you invest time.
 
@@ -66,6 +64,25 @@ Please open an issue first ("Add a doc source"), so we can agree on scope before
 - Colours and fonts come from the tokens in `src/app/globals.css` (light and dark). Never a literal colour in a component. What each token means, the type scale and the component states are in [docs/DESIGN.md](docs/DESIGN.md).
 - New non-trivial logic needs a test in `test/`.
 - Accessibility is not optional. Everything must work by keyboard, and state must never be shown by colour alone.
+
+## Your pull request
+
+1. Fork the repository, or open it in [Codespaces](https://codespaces.new/groundmap/groundmap?quickstart=1), and work on a branch.
+2. Keep one change per pull request: one concept's links, one doc set, one fix.
+3. Run `npm run check` and `npm test` before you push.
+4. Open the pull request and fill in the template.
+
+These run on every pull request:
+
+| Check | What it needs |
+|---|---|
+| Graph checks, tests, build | `npm run check`, `npm test` and `npm run build` pass |
+| Evidence | every quote and anchor still exists on the official page |
+| Commits are signed off | each commit has a `Signed-off-by` line (below) |
+| CodeQL | no new security findings |
+| Labels | added automatically from the files you changed |
+
+A pull request from a branch in this repository also gets a preview deploy, with its link posted as a comment. Pull requests from forks don't, because they can't read the deploy secrets. A maintainer can deploy one after review.
 
 ## Sign your commits (DCO)
 

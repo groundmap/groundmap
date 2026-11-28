@@ -2,6 +2,12 @@
 
 Notable changes to Groundmap. Dates are in UTC.
 
+## Unreleased
+
+- **Documentation:** a documentation index, an architecture guide, a step-by-step guide to mapping a technology, a privacy page, an FAQ and a roadmap. The schema now covers the docs directory, the source registry and the `reviewer` field.
+- **Repository:** CodeQL and OpenSSF Scorecard; secret scanning with push protection; a sign-off check and automatic labels on pull requests; an issue when the weekly evidence check finds moved docs; Codespaces; a protected `main`.
+- **Deploys:** Vercel builds from source, and changes that can't affect the site don't deploy.
+
 ## 0.1.0 (2026-11-28)
 
 The first public preview.
