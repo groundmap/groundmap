@@ -1,6 +1,6 @@
 {
   "name": "groundmap",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Official docs, and what to learn first: an open docs hub with learning maps cited to the official docs.",
   "scripts": {
     "graph": "node --experimental-strip-types --no-warnings scripts/build-graph.ts",
