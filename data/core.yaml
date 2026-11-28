@@ -1,0 +1,67 @@
+# Goals, universal skills and technologies: the language-agnostic layers of the graph.
+# Universal skills are defined once here; each language's concepts point to them with `implements`.
+# Schema: docs/SCHEMA.md
+
+- id: goal/backend
+  type: goal
+  name: Backend development
+  summary: Build the server side of applications, from HTTP APIs to data storage.
+
+- id: skill/functions
+  type: skill
+  name: Functions
+  summary: Named, reusable blocks of code that take inputs and return results.
+
+- id: skill/closures
+  type: skill
+  name: Closures
+  summary: Functions that capture and keep using variables from the scope where they were created.
+
+- id: skill/collections
+  type: skill
+  name: Collections
+  summary: Built-in data structures for sequences and key-value lookups.
+
+- id: skill/error-handling
+  type: skill
+  name: Error handling
+  summary: Detecting, reporting and recovering from things that go wrong at run time.
+  edges:
+    - { type: part_of, target: goal/backend }
+
+- id: skill/polymorphism
+  type: skill
+  name: Interfaces and polymorphism
+  summary: Writing code against behaviour rather than a concrete type.
+
+- id: skill/generics
+  type: skill
+  name: Generics
+  summary: Code that works across many types while keeping type safety.
+
+- id: skill/concurrency
+  type: skill
+  name: Concurrency and async programming
+  summary: Doing several things at once, and coordinating the work safely.
+  edges:
+    - { type: part_of, target: goal/backend }
+
+- id: skill/http
+  type: skill
+  name: HTTP
+  summary: The request and response protocol that web servers and APIs speak.
+  edges:
+    - { type: part_of, target: goal/backend }
+
+- id: skill/databases
+  type: skill
+  name: Databases
+  summary: Storing and querying persistent data, usually with SQL.
+  edges:
+    - { type: part_of, target: goal/backend }
+
+- id: tech/go
+  type: technology
+  name: Go
+  summary: A compiled, statically typed language built for simple, concurrent systems.
+  doc: https://go.dev/doc/

@@ -1,0 +1,32 @@
+name: Doc source owner request
+description: You maintain a documentation site and want changes to, or removal of, how Groundmap links to it.
+title: "Owner request: "
+labels: [source-owner, priority]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Groundmap only links to official docs and shows one-line summaries and short, attributed quotes.
+        We take owner requests seriously and act on them first.
+  - type: input
+    id: site
+    attributes:
+      label: Your documentation site
+    validations:
+      required: true
+  - type: dropdown
+    id: request
+    attributes:
+      label: Request
+      options:
+        - Remove quotes from our docs
+        - Remove all links to our docs
+        - Change the attribution
+        - Stop crawling (or change the crawl rate)
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details

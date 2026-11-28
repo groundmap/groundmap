@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How to verify an edge
+    url: https://github.com/groundmap/groundmap/blob/main/CONTRIBUTING.md#verify-an-edge
+    about: The fastest way to help. Each edge takes about a minute.

@@ -1,0 +1,29 @@
+name: Add a doc source or language
+description: Propose a new official documentation set for the map.
+title: "Source: "
+labels: [source]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Language, framework or tool
+      placeholder: e.g. Python
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Official documentation URL
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: Documentation license, if you know it
+      description: Usually in the site footer or the docs repository.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Can you help?
+      options:
+        - label: I can help write and review the first concepts for this source

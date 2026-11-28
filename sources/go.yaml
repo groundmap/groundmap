@@ -1,0 +1,20 @@
+# Source registry: one file per documentation set.
+# Adding a language should be a config change plus review, not new code.
+
+id: go
+name: The Go Programming Language documentation
+owner: The Go Authors
+base_urls:
+  - https://go.dev/doc/
+  - https://go.dev/ref/spec
+  - https://pkg.go.dev/std
+license:
+  # Verify against each site's footer before relying on this. Groundmap stores only links,
+  # one-line summaries in its own words, and short attributed quotes.
+  text: "go.dev content: Creative Commons Attribution 4.0 (CC BY 4.0); code samples: BSD-style license"
+  url: https://go.dev/copyright
+versions: ">=1.0"
+crawl:
+  respect_robots_txt: true
+  schedule: monthly          # language specs and core docs change slowly
+  changelog: https://go.dev/doc/devel/release

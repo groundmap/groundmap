@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 6 * * 1' # weekly: notice when official docs move or change
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  graph-and-app:
+    name: Graph checks, tests, build
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check   # schema, no requires cycles, evidence present, types
+      - run: npm test
+      - run: npm run build
+
+  evidence:
+    name: Evidence still matches the official docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check:evidence

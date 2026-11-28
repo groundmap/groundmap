@@ -1,0 +1,401 @@
+# Go concepts. Source registry: sources/go.yaml. Schema: docs/SCHEMA.md
+#
+# Every edge here is an AI draft (status: draft, source: llm) until a reviewer checks it.
+# To verify an edge: open its evidence link, confirm the quote supports "learn A before B",
+# then change `status: draft` to `status: verified` in a pull request.
+
+- id: go/functions
+  type: concept
+  name: Functions
+  summary: Declares named functions with typed parameters and results.
+  doc: https://go.dev/ref/spec#Function_declarations
+  versions: ">=1.0"
+  edges:
+    - { type: part_of, target: tech/go }
+    - { type: implements, target: skill/functions }
+
+- id: go/multiple-returns
+  type: concept
+  name: Multiple return values
+  summary: Go functions can return several values at once, typically a result and an error.
+  doc: https://go.dev/doc/effective_go#multiple-returns
+  versions: ">=1.0"
+  edges:
+    - { type: part_of, target: tech/go }
+    - type: requires
+      target: go/functions
+      status: draft
+      source: llm
+      evidence:
+        url: https://go.dev/doc/effective_go#multiple-returns
+        quote: One of Go's unusual features is that functions and methods can return multiple values.
+
+- id: go/errors
+  type: concept
+  name: Errors
+  summary: Errors are ordinary values of the built-in error interface, returned next to results.
+  doc: https://go.dev/doc/effective_go#errors
+  versions: ">=1.0"
+  aliases: [error handling, err != nil]
+  edges:
+    - { type: part_of, target: tech/go }
+    - { type: implements, target: skill/error-handling }
+    - type: requires
+      target: go/multiple-returns
+      status: draft
+      source: llm
+      evidence:
+        url: https://go.dev/doc/effective_go#errors
+        quote: Go's multivalue return makes it easy to return a detailed error description alongside the normal return value.
+    - type: requires
+      target: go/interfaces
+      status: draft
+      source: llm
+      evidence:
+        url: https://go.dev/doc/effective_go#errors
+        quote: By convention, errors have type error, a simple built-in interface.
+
+- id: go/closures
+  type: concept
+  name: Closures
+  summary: Function literals capture variables from the surrounding function and keep them alive.
+  doc: https://go.dev/ref/spec#Function_literals
+  versions: ">=1.0"
+  aliases: [function literals, anonymous functions, lambdas]
+  edges:
+    - { type: part_of, target: tech/go }
+    - { type: implements, target: skill/closures }
+    - type: requires
+      target: go/functions
+      status: draft
+      source: llm
+      evidence:
+        url: https://go.dev/ref/spec#Function_literals
+        quote: "Function literals are closures: they may refer to variables declared in a surrounding function."
+
+- id: go/defer
+  type: concept
+  name: defer
+  summary: Schedules a call to run when the surrounding function returns, often for cleanup.
+  doc: https://go.dev/doc/effective_go#defer
+  versions: ">=1.0"
+  edges:
+    - { type: part_of, target: tech/go }
+    - type: requires
+      target: go/functions
+      status: draft
+      source: llm
+      evidence:
+        url: https://go.dev/doc/effective_go#defer
+        quote: Go's defer statement schedules a function call (the deferred function) to be run immediately before the function executing the defer returns.
+
+- id: go/structs
+  type: concept
+  name: Structs
+  summary: Groups named fields of different types into one composite type.
+  doc: https://go.dev/ref/spec#Struct_types
+  versions: ">=1.0"
+  edges:
+    - { type: part_of, target: tech/go }
+
+- id: go/pointers
+  type: concept
+  name: Pointers
+  summary: Values that hold the address of a variable, so code can share and change it.
+  doc: https://go.dev/ref/spec#Pointer_types
+  versions: ">=1.0"
+  edges:
+    - { type: part_of, target: tech/go }
+
+- id: go/slices
+  type: concept
+  name: Slices
+  summary: Flexible views over arrays; the everyday way to hold sequences in Go.
+  doc: https://go.dev/doc/effective_go#slices
+  versions: ">=1.0"
+  edges:
+    - { type: part_of, target: tech/go }
+    - { type: implements, target: skill/collections }
+
+- id: go/maps
+  type: concept
+  name: Maps
+  summary: Built-in hash tables that map keys to values.
+  doc: https://go.dev/doc/effective_go#maps
+  versions: ">=1.0"
+  aliases: [dictionaries, hash maps]
+  edges:
+    - { type: part_of, target: tech/go }
+    - { type: implements, target: skill/collections }
+
+- id: go/methods
+  type: concept
+  name: Methods
+  summary: Functions bound to a type through a receiver, with value or pointer receivers.
+  doc: https://go.dev/ref/spec#Method_declarations
+  versions: ">=1.0"
+  edges:
+    - { type: part_of, target: tech/go }
+    - type: requires
+      target: go/functions
+      status: draft
+      source: llm
+      evidence:
+        url: https://go.dev/ref/spec#Method_declarations
+        quote: A method is a function with a receiver.
+    - type: requires
+      target: go/pointers
+      status: draft
+      source: llm
+      evidence:
+        url: https://go.dev/doc/effective_go#pointers_vs_values
+        quote: redefining the method to take a pointer to a ByteSlice as its receiver, so the method can overwrite the caller's slice.
+
+- id: go/interfaces
+  type: concept
+  name: Interfaces
+  summary: Types defined by a set of methods; any type with those methods satisfies them implicitly.
+  doc: https://go.dev/doc/effective_go#interfaces
+  versions: ">=1.0"
+  edges:
+    - { type: part_of, target: tech/go }
+    - { type: implements, target: skill/polymorphism }
+    - type: requires
+      target: go/methods
+      status: draft
+      source: llm
+      evidence:
+        url: https://go.dev/doc/effective_go#interfaces
+        quote: Fprintf can generate output to anything with a Write method.
+
+- id: go/embedding
+  type: concept
+  name: Embedding
+  summary: Reuses behaviour by placing one type inside a struct or interface instead of subclassing.
+  doc: https://go.dev/doc/effective_go#embedding
+  versions: ">=1.0"
+  aliases: [composition, inheritance]
+  edges:
+    - { type: part_of, target: tech/go }
+    - type: requires
+      target: go/structs
+      status: draft
+      source: llm
+      evidence:
+        url: https://go.dev/doc/effective_go#embedding
+        quote: pieces of an implementation by embedding types within a struct or interface.
+    - type: requires
+      target: go/interfaces
+      status: draft
+      source: llm
+      evidence:
+        url: https://go.dev/doc/effective_go#embedding
+        quote: pieces of an implementation by embedding types within a struct or interface.
+
+- id: go/generics
+  type: concept
+  name: Generics
+  summary: Type parameters let one function or type work across many types, limited by constraints.
+  doc: https://go.dev/ref/spec#Type_parameter_declarations
+  versions: ">=1.18"
+  aliases: [type parameters]
+  edges:
+    - { type: part_of, target: tech/go }
+    - { type: implements, target: skill/generics }
+    - type: requires
+      target: go/functions
+      status: draft
+      source: llm
+      evidence:
+        url: https://go.dev/ref/spec#Type_parameter_declarations
+        quote: A type parameter list declares the type parameters of a generic function, method, or type declaration.
+    - type: requires
+      target: go/interfaces
+      status: draft
+      source: llm
+      evidence:
+        url: https://go.dev/ref/spec#Type_constraints
+        quote: A type constraint is an interface that defines the set of permissible type arguments for the respective type parameter
+
+- id: go/goroutines
+  type: concept
+  name: Goroutines
+  summary: Lightweight functions that run concurrently, started with the go keyword.
+  doc: https://go.dev/doc/effective_go#goroutines
+  versions: ">=1.0"
+  aliases: [go statement, threads, concurrency]
+  edges:
+    - { type: part_of, target: tech/go }
+    - { type: implements, target: skill/concurrency }
+    - type: requires
+      target: go/functions
+      status: draft
+      source: llm
+      evidence:
+        url: https://go.dev/doc/effective_go#goroutines
+        quote: it is a function executing concurrently with other goroutines in the same address space.
+    - type: requires
+      target: go/closures
+      status: draft
+      source: llm
+      evidence:
+        url: https://go.dev/doc/effective_go#goroutines
+        quote: "In Go, function literals are closures: the implementation makes sure the variables referred to by the function survive as long as they are active."
+
+- id: go/channels
+  type: concept
+  name: Channels
+  summary: Typed pipes that goroutines use to send values to each other and synchronize.
+  doc: https://go.dev/doc/effective_go#channels
+  versions: ">=1.0"
+  aliases: [chan]
+  edges:
+    - { type: part_of, target: tech/go }
+    - { type: implements, target: skill/concurrency }
+    - type: requires
+      target: go/goroutines
+      status: draft
+      source: llm
+      evidence:
+        url: https://go.dev/doc/effective_go#channels
+        quote: A channel can allow the launching goroutine to wait for the sort to complete.
+
+- id: go/select
+  type: concept
+  name: select
+  summary: Waits on several channel operations and runs whichever is ready first.
+  doc: https://go.dev/ref/spec#Select_statements
+  versions: ">=1.0"
+  edges:
+    - { type: part_of, target: tech/go }
+    - type: requires
+      target: go/channels
+      status: draft
+      source: llm
+      evidence:
+        url: https://go.dev/ref/spec#Select_statements
+        quote: A "select" statement chooses which of a set of possible send or receive operations will proceed.
+
+- id: go/waitgroup
+  type: concept
+  name: sync.WaitGroup
+  summary: Waits until a group of goroutines has finished.
+  doc: https://pkg.go.dev/sync#WaitGroup
+  versions: ">=1.0"
+  edges:
+    - { type: part_of, target: tech/go }
+    - type: requires
+      target: go/goroutines
+      status: draft
+      source: llm
+      evidence:
+        url: https://pkg.go.dev/sync#WaitGroup
+        quote: A WaitGroup is a counting semaphore typically used to wait for a group of goroutines or tasks to finish.
+
+- id: go/mutex
+  type: concept
+  name: sync.Mutex
+  summary: A lock that lets only one goroutine at a time touch shared data.
+  doc: https://pkg.go.dev/sync#Mutex
+  versions: ">=1.0"
+  aliases: [lock, mutual exclusion]
+  edges:
+    - { type: part_of, target: tech/go }
+    - type: requires
+      target: go/goroutines
+      status: draft
+      source: llm
+      evidence:
+        url: https://pkg.go.dev/sync#Mutex.Unlock
+        quote: It is allowed for one goroutine to lock a Mutex and then arrange for another goroutine to unlock it.
+    - type: similar
+      target: go/channels
+      status: draft
+      source: llm
+      evidence:
+        url: https://go.dev/doc/effective_go#sharing
+        quote: Do not communicate by sharing memory; instead, share memory by communicating.
+
+- id: go/context
+  type: concept
+  name: context
+  summary: Carries deadlines and cancellation through a chain of calls, such as one request.
+  doc: https://pkg.go.dev/context#pkg-overview
+  versions: ">=1.7"
+  aliases: [cancellation, timeouts]
+  edges:
+    - { type: part_of, target: tech/go }
+    - type: requires
+      target: go/interfaces
+      status: draft
+      source: llm
+      evidence:
+        url: https://pkg.go.dev/context#Context
+        quote: type Context interface
+
+- id: go/http-handler
+  type: concept
+  name: http.Handler
+  summary: The interface every Go HTTP handler satisfies, with a single ServeHTTP method.
+  doc: https://pkg.go.dev/net/http#Handler
+  versions: ">=1.0"
+  edges:
+    - { type: part_of, target: tech/go }
+    - { type: implements, target: skill/http }
+    - type: requires
+      target: go/interfaces
+      status: draft
+      source: llm
+      evidence:
+        url: https://pkg.go.dev/net/http#Handler
+        quote: type Handler interface
+
+- id: go/http-server
+  type: concept
+  name: HTTP server and ServeMux
+  summary: Routes incoming requests to handlers by URL pattern and serves them.
+  doc: https://pkg.go.dev/net/http#ServeMux
+  versions: ">=1.0"
+  aliases: [net/http, router, web server, HandleFunc, ListenAndServe]
+  edges:
+    - { type: part_of, target: tech/go }
+    - { type: implements, target: skill/http }
+    - type: requires
+      target: go/http-handler
+      status: draft
+      source: llm
+      evidence:
+        url: https://pkg.go.dev/net/http#HandleFunc
+        quote: HandleFunc registers the handler function for the given pattern in DefaultServeMux.
+    - type: requires
+      target: go/goroutines
+      status: draft
+      source: llm
+      evidence:
+        url: https://pkg.go.dev/net/http#Server.Serve
+        quote: Serve accepts incoming connections on the Listener l, creating a new service goroutine for each.
+
+- id: go/database-sql
+  type: concept
+  name: database/sql
+  summary: A generic interface to SQL databases, with connection pooling, used with a driver.
+  doc: https://pkg.go.dev/database/sql#DB
+  versions: ">=1.0"
+  aliases: [sql, database, queries, sql.DB]
+  edges:
+    - { type: part_of, target: tech/go }
+    - { type: implements, target: skill/databases }
+    - type: requires
+      target: go/context
+      status: draft
+      source: llm
+      evidence:
+        url: https://pkg.go.dev/database/sql#pkg-overview
+        quote: Drivers that do not support context cancellation will not return until after the query is completed.
+    - type: requires
+      target: go/goroutines
+      status: draft
+      source: llm
+      evidence:
+        url: https://pkg.go.dev/database/sql#DB
+        quote: It's safe for concurrent use by multiple goroutines.

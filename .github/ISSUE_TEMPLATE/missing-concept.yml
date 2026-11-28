@@ -1,0 +1,25 @@
+name: Missing concept
+description: A concept you searched for is not in the map yet.
+title: "Concept: "
+labels: [graph, concept]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Concept
+      placeholder: e.g. Go iterators (range over func)
+    validations:
+      required: true
+  - type: input
+    id: doc
+    attributes:
+      label: Official doc section
+      description: The most specific official URL, ideally with a #anchor.
+      placeholder: https://go.dev/...
+    validations:
+      required: true
+  - type: textarea
+    id: prerequisites
+    attributes:
+      label: What should a learner know first?
+      description: Optional, but very helpful. Add evidence links if you can.

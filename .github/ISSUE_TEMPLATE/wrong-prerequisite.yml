@@ -1,0 +1,32 @@
+name: Wrong or missing prerequisite
+description: A prerequisite is wrong, missing, or in the wrong order.
+title: "Prerequisite: "
+labels: [graph, prerequisite]
+body:
+  - type: input
+    id: concept
+    attributes:
+      label: Concept id
+      description: Shown in the app's address bar after "#/", for example go/channels
+      placeholder: go/channels
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong?
+      options:
+        - A listed prerequisite is not really needed first
+        - A prerequisite is missing
+        - The evidence quote does not support the edge
+        - The doc link is broken or points to the wrong section
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Which edge, and why? A link to the official doc section that shows it helps the most.
+    validations:
+      required: true
