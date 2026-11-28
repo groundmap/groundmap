@@ -14,16 +14,16 @@ const EXAMPLE_EDGE = graph.edges.find(e => e.from === 'go/goroutines' && e.to ==
 
 const WHY = [
   { pain: 'Search results mix official docs with old blog posts.', fix: 'One directory of official docs only, each linked to its source.' },
-  { pain: 'Docs assume you already know the basics.', fix: 'Every concept shows what to learn first, in order.' },
-  { pain: 'Tutorials go out of date.', fix: 'Each step quotes the official docs, and people check it.' },
+  { pain: 'Docs assume you already know the basics.', fix: 'Concepts on the map show what to learn first, in order.' },
+  { pain: 'Tutorials go out of date.', fix: 'Each step quotes the official docs, and anyone can check it on GitHub.' },
   { pain: 'You lose your place across tabs.', fix: 'Mark what you know. Your progress stays on your device.' },
 ];
 
 const USES = [
-  { title: 'Stuck on something at work', text: 'Find the concept, learn the few things it depends on, and get back to the task.', href: '/docs', link: 'Search the docs' },
-  { title: 'Learning a new stack', text: 'Pick a goal, like backend development, and work through it one skill at a time.', href: '/goals', link: 'See the goals' },
-  { title: 'Switching languages', text: 'Skills like concurrency are described once and linked to each language’s version.', href: '/explore', link: 'Browse skills' },
-  { title: 'Helping a teammate', text: 'Share a link that shows what they already know and what to learn next.', href: hrefOf(EXAMPLE), link: 'Try it on an example' },
+  { title: 'Looking for the real docs', text: 'Skip mixed search results and go straight to the official docs, across 45 doc sets.', href: '/docs', link: 'Browse the directory' },
+  { title: 'Stuck on something at work', text: 'See the few things a concept depends on, read each in the official docs, and get back to the task.', href: hrefOf(EXAMPLE), link: 'Try an example' },
+  { title: 'Helping a teammate', text: 'Share a link that shows what they already know and what to learn next.', href: hrefOf(EXAMPLE), link: 'See a shareable page' },
+  { title: 'Knowing a technology well', text: 'Add its concepts, or check steps against the docs. Every change is reviewed in public.', href: '/contribute', link: 'How to contribute' },
 ];
 
 export default function Home() {
@@ -35,10 +35,10 @@ export default function Home() {
           <div>
             <h1 id="hero-title" className="max-w-[12ch] text-display">Get unstuck with the official docs.</h1>
             <p className="mt-5 max-w-[38ch] text-lead text-ink-2">
-              Find any technology’s official docs, and what to learn before any concept.
+              Every technology’s official docs, and what to learn first, starting with Go.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.9375rem]">
-              <Link href="/docs" className="link font-medium">Browse all {catalog.length} doc sets</Link>
+              <Link href="/docs" className="link font-medium">Browse all {catalog.length} official docs</Link>
               <ContinueLink fallbackId={EXAMPLE} fallbackLabel="See how a learning map works" className="link text-ink-2" />
             </div>
           </div>

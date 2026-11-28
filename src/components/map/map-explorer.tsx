@@ -10,7 +10,7 @@ import {
 import '@xyflow/react/dist/base.css';
 import { Search, X } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { concepts, goalHref, goals, graph, hrefOf, node, readable, readHref, skillHref, skills, techOf } from '@/lib/data';
+import { concepts, goalHref, goals, graph, hrefOf, node, readable, readHref, skillHref, skills, techOf, technologies } from '@/lib/data';
 import { directRequires } from '@/lib/graph';
 import { layered, NODE_H, NODE_W } from '@/lib/layout';
 import { closureOf, useKnown } from '@/lib/known';
@@ -55,33 +55,34 @@ const nodeTypes = { map: MapCard, heading: ColumnHeading };
 const COL = NODE_W + 110;
 const ROW = NODE_H + 26;
 
-/** Goals in column 0, skills in column 1, concepts from column 2 by learning depth. Deterministic. */
+/** Concepts by stage on the left (read left to right, like the lines), then the skills they belong to, then goals. Deterministic. */
 function useLayout() {
   return useMemo(() => {
     const order = [...concepts].sort((a, b) => graph.order[a.id] - graph.order[b.id]).map(c => c.id);
     const conceptLay = layered(order, id => directRequires(graph, id));
+    const stageCount = Math.max(...[...conceptLay.placed.values()].map(p => p.layer)) + 1;
     const tallest = Math.max(skills.length, goals.length, ...[...conceptLay.placed.values()].map(p => p.row + 1));
     const column = (ids: string[], x: number) => ids.map((id, i) => [id, { x, y: (i + (tallest - ids.length) / 2) * ROW }] as const);
+    const skillX = stageCount * COL;
     const pos = new Map<string, { x: number; y: number }>([
-      ...column(goals.map(g => g.id), 0),
-      ...column(skills.map(s => s.id), COL),
-      ...[...conceptLay.placed].map(([id, p]) => [id, { x: 2 * COL + p.layer * COL, y: p.y }] as const),
+      ...[...conceptLay.placed].map(([id, p]) => [id, { x: p.layer * COL, y: p.y }] as const),
+      ...column(skills.map(s => s.id), skillX),
+      ...column(goals.map(g => g.id), skillX + COL),
     ]);
-    // Column headings, so the layout reads at a glance: goals, skills, then concepts by stage.
-    const stageCount = Math.max(...[...conceptLay.placed.values()].map(p => p.layer)) + 1;
+    // Column headings, so the layout reads at a glance.
     const top = Math.min(...[...pos.values()].map(p => p.y)) - ROW;
     const headings = [
-      { id: 'heading:goals', label: 'Goals', x: 0 },
-      { id: 'heading:skills', label: 'Skills', x: COL },
-      ...Array.from({ length: stageCount }, (_, i) => ({ id: `heading:stage-${i}`, label: i === 0 ? 'Stage 1: start here' : `Stage ${i + 1}`, x: 2 * COL + i * COL })),
+      ...Array.from({ length: stageCount }, (_, i) => ({ id: `heading:stage-${i}`, label: i === 0 ? 'Stage 1: start here' : `Stage ${i + 1}`, x: i * COL })),
+      { id: 'heading:skills', label: 'Skills', x: skillX },
+      { id: 'heading:goals', label: 'Goals', x: skillX + COL },
     ].map(h => ({ ...h, y: top }));
-    // Every edge runs from what sits on the left (goal, skill, what to learn first) to what builds on it.
+    // Every line runs left to right: from what to learn first to what builds on it, and from a concept to its skill and goal.
     const edges: FlowEdge[] = graph.edges
       .filter(e => pos.has(e.from) && pos.has(e.to) && (e.type === 'requires' || e.type === 'implements' || (e.type === 'part_of' && node(e.to)?.type === 'goal')))
       .map(e => ({
         id: `${e.type}:${e.from}:${e.to}`,
-        source: e.to,
-        target: e.from,
+        source: e.type === 'requires' ? e.to : e.from,
+        target: e.type === 'requires' ? e.from : e.to,
         focusable: false,
         style: { stroke: e.type === 'requires' ? 'var(--ink-3)' : 'var(--rule-2)', strokeDasharray: e.type === 'requires' ? undefined : '4 5', opacity: 0.8 },
       }));
@@ -109,18 +110,19 @@ function Explorer() {
   const near = chosen ? neighbours(chosen) : null;
 
   const headingNodes: HeadingNode[] = headings.map(h => ({
-    id: h.id, type: 'heading', position: { x: h.x, y: h.y }, draggable: false, connectable: false, selectable: false, focusable: false,
+    id: h.id, type: 'heading', position: { x: h.x, y: h.y }, width: NODE_W, height: NODE_H / 2, draggable: false, connectable: false, selectable: false, focusable: false,
     data: { label: h.label },
   }));
   const nodes: (MapNode | HeadingNode)[] = [...headingNodes, ...[...pos].map(([id, p]): MapNode => {
     const n = node(id)!;
     const kind = n.type as Kind;
     return {
-      id, type: 'map', position: p, draggable: false, connectable: false,
+      id, type: 'map', position: p, width: NODE_W, height: NODE_H, draggable: false, connectable: false,
       ariaLabel: `${n.name}, ${KIND_LABEL[kind].toLowerCase()}`,
       data: {
         label: n.name, kind, known: knownAll.has(id), chosen: chosen === id, dim: !!near && !near.has(id),
-        sub: kind === 'concept' ? techOf(id)?.name : KIND_LABEL[kind],
+        // The column heading already says what a card is; name the technology only once there is more than one.
+        sub: kind === 'concept' && technologies.length > 1 ? techOf(id)?.name : undefined,
       },
     };
   })];
@@ -150,7 +152,7 @@ function Explorer() {
       nodesConnectable={false}
       elementsSelectable={false}
       fitView
-      fitViewOptions={{ padding: 0.12 }}
+      fitViewOptions={{ padding: { top: '88px', bottom: '64px', x: '32px' } }}
       minZoom={0.15}
       maxZoom={1.6}
       proOptions={{ hideAttribution: true }}

@@ -2,7 +2,7 @@
 // Small pieces of remembered progress, shown wherever a returning learner would look for them.
 import Link from 'next/link';
 import { useMemo } from 'react';
-import { graph, hrefOf, nameOf, node } from '@/lib/data';
+import { graph, hrefOf, nameOf, node, techOf } from '@/lib/data';
 import { path } from '@/lib/graph';
 import { LEVELS, type Level } from '@/lib/learn';
 import { useKnown, useLevels, useRecent } from '@/lib/known';
@@ -22,7 +22,7 @@ export function ContinueLink({ fallbackId, fallbackLabel, className }: { fallbac
   const recent = useRecent();
   const last = recent[0]?.id && node(recent[0].id) ? recent[0].id : null;
   if (!last) return <Link href={hrefOf(fallbackId)} className={className}>{fallbackLabel}</Link>;
-  return <Link href={hrefOf(last)} className={className}>Pick up where you left off: {nameOf(last)}</Link>;
+  return <Link href={hrefOf(last)} className={className}>Pick up where you left off: {nameOf(last)} ({techOf(last)?.name})</Link>;
 }
 
 /** "Continue learning": the last few concepts you looked at, with where you stand on each. */

@@ -32,7 +32,7 @@ export function StageBoard({ ids }: { ids: string[] }) {
           <li key={i} className="flex flex-col bg-paper">
             <div className="border-b border-rule bg-paper-2 px-4 py-2.5">
               <p className="text-sm font-medium">Stage {i + 1}</p>
-              <p className="text-[0.8125rem] text-ink-3">{i === 0 ? 'Nothing to learn first' : 'Builds on earlier stages'}</p>
+              <p className="text-[0.8125rem] text-ink-3">{i === 0 ? 'Nothing to learn first' : `After stage ${i}`}</p>
             </div>
             <ul className="grid gap-0.5 p-2">
               {stage.map(id => (

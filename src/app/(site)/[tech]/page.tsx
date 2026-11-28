@@ -8,8 +8,13 @@ import { buttonVariants } from '@/components/ui/button';
 import {
   conceptsOf, edgesTo, goalHref, goalsOf, graph, hrefOf, node, plural, shortUrl, skillHref, skills, skillsOf, slugOf, technologies,
 } from '@/lib/data';
+import { cn } from '@/lib/utils';
 
 type Params = { tech: string };
+
+// Span for the last card, by its column in a 2- and 3-column grid.
+const MD_FILL = ['md:col-span-2', 'md:col-span-1'];
+const LG_FILL = ['lg:col-span-3', 'lg:col-span-2', 'lg:col-span-1'];
 
 // One home per technology. Everything on it is computed from the graph, so a new technology gets this page for free.
 export const dynamicParams = false;
@@ -60,8 +65,12 @@ export default async function TechPage({ params }: { params: Promise<Params> }) 
             <dd className="num mt-1 text-[1.75rem] leading-none font-medium tracking-[-0.02em]">{items.length}</dd>
           </div>
           <div className="p-4">
-            <dt className="text-sm text-ink-3">Steps checked by a person</dt>
-            <dd className="num mt-1 text-[1.75rem] leading-none font-medium tracking-[-0.02em]">{verified}<span className="text-ink-3"> of {requires.length}</span></dd>
+            <dt className="text-sm text-ink-3">Learning order checked by a person</dt>
+            <dd className="mt-1 text-[0.9375rem]">
+              {verified
+                ? <span className="num text-[1.75rem] leading-none font-medium tracking-[-0.02em]">{verified}<span className="text-ink-3"> of {requires.length} links</span></span>
+                : <>Not yet. <Link href="/contribute" className="link font-medium">Help check it</Link></>}
+            </dd>
           </div>
           {t.doc && <p className="col-span-2 truncate border-t border-rule px-4 py-2.5 font-mono text-[0.8125rem] text-ink-3">{shortUrl(t.doc)}</p>}
         </dl>
@@ -77,8 +86,9 @@ export default async function TechPage({ params }: { params: Promise<Params> }) 
       <section aria-labelledby="topics" className="mt-16">
         <h2 id="topics" className="text-h2">By topic</h2>
         <ul className="mt-6 grid gap-px overflow-clip rounded-xl border border-rule bg-rule md:grid-cols-2 lg:grid-cols-3">
-          {topics.map(g => (
-            <li key={g.name} className="bg-paper p-5">
+          {topics.map((g, i) => (
+            // The last card fills what is left of its row, so the grid never shows empty grey cells.
+            <li key={g.name} className={cn('bg-paper p-5', i === topics.length - 1 && `${MD_FILL[i % 2]} ${LG_FILL[i % 3]}`)}>
               <h3 className="text-[1.0625rem] font-medium tracking-[-0.01em]">
                 {g.id ? <Link href={skillHref(g.id)} className="rounded-sm hover:underline hover:decoration-target hover:underline-offset-4">{g.name}</Link> : g.name}
               </h3>
