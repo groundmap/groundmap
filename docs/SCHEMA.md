@@ -1,6 +1,6 @@
 # Graph schema
 
-The graph lives in `data/*.yaml`. Each file is a YAML list of **nodes**, and each node carries its outgoing **edges**. The validator in [`src/graph.ts`](../src/graph.ts) is the source of truth for these rules, and CI runs it on every pull request.
+The graph lives in `data/*.yaml`. Each file is a YAML list of **nodes**, and each node carries its outgoing **edges**. The validator in [`src/lib/graph.ts`](../src/lib/graph.ts) is the source of truth for these rules, and CI runs it on every pull request.
 
 ## Nodes
 

@@ -47,8 +47,9 @@ Please open an issue first ("Add a doc source"), so we can agree on scope before
 
 ## Code changes
 
-- The core logic lives in `src/graph.ts` and is shared by the build, the tests and the browser. Keep it pure and tested.
-- The app is TypeScript, Vite and plain DOM/SVG with no framework. Keep the bundle small. Performance is part of the product.
+- The core logic lives in `src/lib/graph.ts` and is shared by the build, the tests and the browser. Keep it pure and tested.
+- The app is Next.js (App Router) with React, Tailwind CSS v4, shadcn/ui on Base UI, React Flow for the graph and cmdk for search. Pages are static; keep client JavaScript to the interactive parts. Performance is part of the product.
+- Colours and fonts come from the tokens in `src/app/globals.css` (light and dark). Never a literal colour in a component.
 - New non-trivial logic needs a test in `test/`.
 - Accessibility is not optional. Everything must work by keyboard, and state must never be shown by colour alone.
 

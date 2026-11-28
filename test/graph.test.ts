@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { build, normalizeText, path, validate, type RawNode } from '../src/graph.ts';
+import { build, normalizeText, path, validate, type RawNode } from '../src/lib/graph.ts';
 
 const ev = { url: 'https://example.com/doc#a', quote: 'a supporting quote' };
 const concept = (id: string, ...requires: string[]): RawNode => ({

@@ -1,5 +1,32 @@
 [
  {
+  "mode": "build",
+  "scope": "site",
+  "shape": "custom: survey atlas sheets",
+  "theme": "custom",
+  "axes": "light/grotesk-condensed/chromatic-magenta",
+  "hero": "title block over a full-width terrain map of a real path",
+  "nav": "wordmark, two links, GitHub, search, theme",
+  "footer": "wordmark, product, project, licenses",
+  "imagery": "the product drawn from real data (terrain path)",
+  "photos": [],
+  "entry": "landing hero map sheet",
+  "fingerprint": "contour terrain from prerequisite depth + overprint magenta summit",
+  "sections": [
+   "map",
+   "legend",
+   "evidence",
+   "gazetteer",
+   "skill matrix",
+   "open source",
+   "footer"
+  ],
+  "signature": "the summit terrain: elevation = prerequisite depth",
+  "waived": [],
+  "prompt": "open-source map of programming concepts, prerequisites, official docs; precise cartographic brand; strata logo",
+  "date": "2026-11-28"
+ },
+ {
   "mode": "redesign",
   "depth": "full",
   "scope": "app",

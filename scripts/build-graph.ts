@@ -4,7 +4,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parse } from 'yaml';
-import { build, validate, type RawNode } from '../src/graph.ts';
+import { build, validate, type RawNode } from '../src/lib/graph.ts';
 
 export function loadData(dir = 'data'): RawNode[] {
   const files = readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter(f => f.endsWith('.yaml')).sort();

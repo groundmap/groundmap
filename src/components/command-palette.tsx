@@ -1,0 +1,85 @@
+'use client';
+// The ⌘K / "/" search: every concept, grouped by the universal skill it implements.
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { BookOpen, Compass, HandHelping } from 'lucide-react';
+import {
+  Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator,
+} from '@/components/ui/command';
+import { concepts, hrefOf, nameOf, skillsOf, stepsBefore, plural } from '@/lib/data';
+
+const Ctx = createContext<{ open: () => void }>({ open: () => {} });
+export const useCommandPalette = () => useContext(Ctx);
+
+function isTyping(t: EventTarget | null) {
+  return t instanceof HTMLElement && !!t.closest('input, textarea, select, [contenteditable="true"]');
+}
+
+export function CommandPaletteProvider({ children }: { children: React.ReactNode }) {
+  const [isOpen, setOpen] = useState(false);
+  const router = useRouter();
+  const open = useCallback(() => setOpen(true), []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); setOpen(o => !o); }
+      else if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !isTyping(e.target)) { e.preventDefault(); setOpen(true); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
+  const groups = useMemo(() => {
+    const m = new Map<string, typeof concepts>();
+    for (const c of concepts) {
+      const skill = skillsOf(c.id)[0]?.name ?? 'Language basics';
+      m.set(skill, [...(m.get(skill) ?? []), c]);
+    }
+    return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  }, []);
+
+  const go = (href: string) => { setOpen(false); router.push(href); };
+
+  return (
+    <Ctx.Provider value={{ open }}>
+      {children}
+      <CommandDialog
+        open={isOpen}
+        onOpenChange={setOpen}
+        title="Search concepts"
+        description="Find a concept and see what to learn before it."
+        className="sm:max-w-xl"
+      >
+        <Command>
+        <CommandInput placeholder="Search a concept, e.g. goroutines" />
+        <CommandList>
+          <CommandEmpty>No concept by that name yet. The map grows one verified edge at a time.</CommandEmpty>
+          {groups.map(([skill, items]) => (
+            <CommandGroup key={skill} heading={skill}>
+              {items.map(c => (
+                <CommandItem
+                  key={c.id}
+                  value={`${c.name} ${c.id}`}
+                  keywords={c.aliases}
+                  onSelect={() => go(hrefOf(c.id))}
+                  className="gap-3 py-2"
+                >
+                  <span className="font-medium text-ink">{nameOf(c.id)}</span>
+                  <span className="truncate text-ink-3">{c.summary}</span>
+                  <span className="num ml-auto shrink-0 text-xs text-ink-3">{plural(stepsBefore(c.id), 'step')} first</span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          ))}
+          <CommandSeparator />
+          <CommandGroup heading="Pages">
+            <CommandItem value="explore all concepts" onSelect={() => go('/explore')}><Compass />Explore every concept</CommandItem>
+            <CommandItem value="contribute verify an edge" onSelect={() => go('/contribute')}><HandHelping />Verify an edge</CommandItem>
+            <CommandItem value="home about groundmap" onSelect={() => go('/')}><BookOpen />About Groundmap</CommandItem>
+          </CommandGroup>
+        </CommandList>
+        </Command>
+      </CommandDialog>
+    </Ctx.Provider>
+  );
+}

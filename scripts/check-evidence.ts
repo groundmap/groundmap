@@ -1,7 +1,7 @@
 // Fetches every official doc page the graph links to and checks that
 // (1) each linked #anchor exists on the page and (2) each evidence quote appears on the page.
 // Usage: npm run check:evidence
-import { normalizeText, type RawNode } from '../src/graph.ts';
+import { normalizeText, type RawNode } from '../src/lib/graph.ts';
 import { loadData } from './build-graph.ts';
 
 const raw: RawNode[] = loadData();

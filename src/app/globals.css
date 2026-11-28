@@ -1,0 +1,210 @@
+/* Hallmark · shape: custom site (landing, explore, concept pages, contribute) · genre: modern-minimal · theme: custom · idea: "every concept is a summit; Groundmap surveys the ground beneath it" · vibe: "precise survey sheet, calm, cited, open"
+ * paper: survey green-grey (light) and night survey (dark) · accent: overprint magenta 350, the target and the one primary action · faces: Sofia Sans Condensed (display, map lettering) over Sofia Sans, IBM Plex Mono for ids and coordinates
+ * hero: the path to database/sql drawn as terrain, contours from real prerequisite depth · nav: wordmark, two links, search, theme · footer: wordmark with the licence line, product and project links · signature: the summit terrain, elevation = prerequisite depth
+ * posture: full palette (contour ochre = missing ground, vegetation green = known, overprint magenta = target) · axes: light/grotesk-condensed/chromatic-magenta · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V5 · weakest: R, the terrain could turn decorative; every contour is computed from real depth and none sits under text */
+/* Hallmark · dismissed WARN 58 on concept-view.tsx · the status is three alternative lines, one renders at a time (at most 9 words); the concept page is an app screen */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------- Brand tokens: the survey sheet ---------- */
+:root {
+  --paper: oklch(97.6% 0.008 150);
+  --paper-2: oklch(95.3% 0.011 150);
+  --paper-3: oklch(92.2% 0.013 150);
+  --ink: oklch(21% 0.02 250);
+  --ink-2: oklch(36% 0.018 250);
+  --ink-3: oklch(48% 0.016 250);
+  --rule: oklch(88.5% 0.012 150);
+  --rule-2: oklch(80.5% 0.015 150);
+  --contour: oklch(70% 0.1 66);
+  --contour-strong: oklch(60% 0.12 60);
+  --missing: oklch(68% 0.14 64);
+  --missing-wash: oklch(96.2% 0.035 78);
+  --missing-ink: oklch(45% 0.1 55);
+  --known: oklch(52% 0.12 152);
+  --known-wash: oklch(94.6% 0.04 152);
+  --known-ink: oklch(39% 0.1 152);
+  --signal: oklch(53% 0.21 350);
+  --signal-edge: oklch(43% 0.19 350);
+  --signal-wash: oklch(95.4% 0.03 350);
+  --signal-ink: oklch(98.6% 0.006 350);
+  --error: oklch(52% 0.19 27);
+  --shadow-pop: 0 18px 44px -18px oklch(21% 0.02 250 / 0.3), 0 1px 2px oklch(21% 0.02 250 / 0.06);
+
+  /* shadcn/ui contract, mapped onto the brand */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--paper);
+  --card-foreground: var(--ink);
+  --popover: var(--paper);
+  --popover-foreground: var(--ink);
+  --primary: var(--signal);
+  --primary-foreground: var(--signal-ink);
+  --secondary: var(--paper-2);
+  --secondary-foreground: var(--ink);
+  --muted: var(--paper-2);
+  --muted-foreground: var(--ink-3);
+  --accent: var(--paper-3);
+  --accent-foreground: var(--ink);
+  --destructive: var(--error);
+  --border: var(--rule);
+  --input: var(--rule-2);
+  --ring: var(--signal);
+  --radius: 0.5rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+:root[data-theme="dark"] {
+  --paper: oklch(17% 0.014 250);
+  --paper-2: oklch(20.5% 0.016 250);
+  --paper-3: oklch(24.5% 0.018 250);
+  --ink: oklch(94.5% 0.01 150);
+  --ink-2: oklch(83% 0.012 150);
+  --ink-3: oklch(69% 0.014 150);
+  --rule: oklch(28% 0.016 250);
+  --rule-2: oklch(36% 0.018 250);
+  --contour: oklch(50% 0.08 64);
+  --contour-strong: oklch(64% 0.1 64);
+  --missing: oklch(79% 0.13 72);
+  --missing-wash: oklch(25% 0.04 66);
+  --missing-ink: oklch(85% 0.11 76);
+  --known: oklch(74% 0.13 152);
+  --known-wash: oklch(25.5% 0.05 152);
+  --known-ink: oklch(83% 0.11 152);
+  --signal: oklch(70% 0.19 350);
+  --signal-edge: oklch(55% 0.18 350);
+  --signal-wash: oklch(28% 0.07 350);
+  --signal-ink: oklch(16% 0.03 350);
+  --error: oklch(70% 0.17 27);
+  --shadow-pop: 0 20px 48px -18px oklch(0% 0 0 / 0.7), 0 0 0 1px oklch(100% 0 0 / 0.05);
+}
+
+@theme inline {
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-heading: var(--font-display);
+
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-paper-3: var(--paper-3);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-rule: var(--rule);
+  --color-rule-2: var(--rule-2);
+  --color-contour: var(--contour);
+  --color-contour-strong: var(--contour-strong);
+  --color-missing: var(--missing);
+  --color-missing-wash: var(--missing-wash);
+  --color-missing-ink: var(--missing-ink);
+  --color-known: var(--known);
+  --color-known-wash: var(--known-wash);
+  --color-known-ink: var(--known-ink);
+  --color-signal: var(--signal);
+  --color-signal-edge: var(--signal-edge);
+  --color-signal-wash: var(--signal-wash);
+  --color-signal-ink: var(--signal-ink);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+
+  /* Type: a fluid display for the summit lines, fixed text steps on a 1.25 ratio from 16px */
+  --text-display: clamp(3.25rem, 1.9rem + 4.2vw, 6.25rem);
+  --text-display--line-height: 0.92;
+  --text-section: clamp(2.25rem, 1.7rem + 1.8vw, 3.5rem);
+  --text-section--line-height: 0.98;
+  --text-title: 1.5625rem;
+  --text-title--line-height: 1.1;
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.45;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-pop: var(--shadow-pop);
+}
+
+/* ---------- Floor ---------- */
+@layer base {
+  * { @apply border-border; }
+  html, body { overflow-x: clip; }
+  html { scrollbar-color: var(--rule-2) var(--paper); scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-size: 1rem;
+    line-height: 1.55;
+    font-synthesis: none;
+    caret-color: var(--signal);
+  }
+  ::selection { background: var(--signal-wash); color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 650;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+  p { text-wrap: pretty; }
+  a { text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+  .num { font-variant-numeric: tabular-nums; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- React Flow, themed on the brand ---------- */
+.react-flow {
+  --xy-background-color: transparent;
+  --xy-edge-stroke: var(--ink-3);
+  --xy-edge-stroke-width: 1.4;
+  --xy-controls-button-background-color: var(--paper);
+  --xy-controls-button-background-color-hover: var(--paper-2);
+  --xy-controls-button-color: var(--ink-2);
+  --xy-controls-button-color-hover: var(--ink);
+  --xy-controls-button-border-color: var(--rule);
+  --xy-minimap-background-color: var(--paper);
+  --xy-minimap-mask-background-color: var(--paper-2);
+  --xy-attribution-background-color: transparent;
+}
+.react-flow__edge-path { vector-effect: non-scaling-stroke; }
+.react-flow__node:focus-visible { outline: none; }
+.react-flow__controls { box-shadow: none; border: 1px solid var(--rule); border-radius: 8px; overflow: clip; }
+.react-flow__controls-button:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.react-flow__minimap { border: 1px solid var(--rule); border-radius: 8px; overflow: clip; }
