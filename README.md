@@ -18,6 +18,7 @@ An open docs hub. Find the official documentation for any technology, and for an
 [![Code: AGPL-3.0](https://img.shields.io/badge/code-AGPL--3.0-211a14)](LICENSE)
 [![Data: CC BY-SA 4.0](https://img.shields.io/badge/data-CC%20BY--SA%204.0-b5532f)](data/LICENSE)
 [![DCO](https://img.shields.io/badge/commits-signed%20off%20(DCO)-211a14)](CONTRIBUTING.md#sign-your-commits-dco)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/groundmap/groundmap/badge)](https://scorecard.dev/viewer/?uri=github.com/groundmap/groundmap)
 
 </div>
 
@@ -84,11 +85,13 @@ Groundmap is only as good as its links: **one wrong prerequisite costs more than
 | Something wrong on a page | Use **Improve this page** on the site, or [open an issue](https://github.com/groundmap/groundmap/issues/new/choose) |
 | A question or idea | [Start a discussion](https://github.com/groundmap/groundmap/discussions) |
 
-Start with [CONTRIBUTING.md](CONTRIBUTING.md). Issues labelled [good first issue](https://github.com/groundmap/groundmap/labels/good%20first%20issue) are a good way in. Everyone follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+Start with [CONTRIBUTING.md](CONTRIBUTING.md). How decisions are made is in [GOVERNANCE.md](GOVERNANCE.md). Issues labelled [good first issue](https://github.com/groundmap/groundmap/labels/good%20first%20issue) are a good way in. Everyone follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Run it locally
 
-Requires Node.js 22.6 or newer.
+Requires Node.js 22.6 or newer. Or skip the setup and open it in a ready-made environment:
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/groundmap/groundmap?quickstart=1)
 
 ```sh
 git clone https://github.com/groundmap/groundmap.git
@@ -116,7 +119,8 @@ data/*.yaml, catalog/docs.yaml ──validate──▶ build (closure table, lea
 ```
 
 - **The graph is code.** It lives as YAML in [`data/`](data), one file per technology. A merged pull request is how a link gets checked.
-- **CI is the first reviewer.** Every pull request is checked: no `requires` loops, no self-links, evidence on every prerequisite, and each quote must still appear on the live official page. That evidence check also runs weekly, to catch docs that move.
+- **CI is the first reviewer.** Every pull request is checked: no `requires` loops, no self-links, evidence on every prerequisite, and each quote must still appear on the live official page. That evidence check also runs weekly, and opens an issue when official docs move.
+- **Security is checked continuously.** CodeQL scans every change, OpenSSF Scorecard rates the supply chain, secret scanning blocks pushed credentials, and Dependabot keeps dependencies current.
 - **No database.** At build time the ancestor closure table and learning order are precomputed, and every concept gets its own static, indexable page such as `/go/channels`. Search and path finding run in the browser.
 - **Deploys from GitHub.** Every push to `main` deploys to production, and every pull request gets a preview.
 
@@ -157,4 +161,5 @@ Changes are recorded in [CHANGELOG.md](CHANGELOG.md).
 
 - **Code:** [AGPL-3.0](LICENSE). Anyone who runs a modified version as a service must share its source.
 - **Graph data** (`data/`): [CC BY-SA 4.0](data/LICENSE). Use it anywhere with attribution, and share improvements under the same terms.
+- **Citing Groundmap:** use the "Cite this repository" button, from [CITATION.cff](CITATION.cff).
 - **Official documentation** belongs to its owners. Groundmap links to it and quotes short excerpts, with attribution; the license of each source is recorded in [`sources/`](sources). If you maintain a doc site and want changes or removal, [open a request](https://github.com/groundmap/groundmap/issues/new?template=source-owner.yml) and we will act quickly.
