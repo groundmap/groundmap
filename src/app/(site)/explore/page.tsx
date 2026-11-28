@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SearchButton } from '@/components/search-button';
+import { YourLevel, YourPaths } from '@/components/learn/progress';
 import { concepts, edgesTo, hrefOf, plural, shortUrl, skills, skillsOf, stats, stepsBefore } from '@/lib/data';
 import type { GraphNode } from '@/lib/graph';
 
@@ -27,6 +28,8 @@ export default function ExplorePage() {
           <div className="mt-5"><SearchButton /></div>
         </div>
       </div>
+
+      <div className="mt-12"><YourPaths /></div>
 
       <div className="mt-16 grid gap-16">
         {grouped.map(g => (
@@ -57,6 +60,7 @@ function ConceptTable({ items }: { items: GraphNode[] }) {
                 {c.name}
               </Link>
               {c.doc && <p className="mt-1 truncate font-mono text-xs text-ink-3">{shortUrl(c.doc)}</p>}
+              <YourLevel id={c.id} className="mt-1 block" />
             </td>
             <td className="hidden py-4 pr-4 text-[0.9375rem] text-ink-2 sm:table-cell">{c.summary}</td>
             <td className="num py-4 text-right text-[0.9375rem] whitespace-nowrap text-ink-2">{plural(stepsBefore(c.id), 'step')}</td>

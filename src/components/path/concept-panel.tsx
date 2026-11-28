@@ -1,31 +1,37 @@
 'use client';
-// The doc panel: what a concept is, the one-click official doc, and the evidence for every prerequisite.
+// The panel explains one step: what it is, why this path needs it, the doc, how well you know it,
+// and the evidence for every prerequisite, opening the doc on the exact sentence.
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
-import { buttonVariants } from '@/components/ui/button';
 import { Button } from '@/components/ui/button';
-import { Kbd } from '@/components/ui/kbd';
+import { LevelPicker } from '@/components/learn/level-picker';
+import { changeLevel, openDoc } from '@/components/learn/actions';
 import { StateGlyph } from '@/components/path/state-glyph';
 import { REPO } from '@/components/site-header';
 import { edgesFrom, edgesTo, graph, hrefOf, nameOf, node, shortUrl, versionLabel } from '@/lib/data';
-import type { Edge } from '@/lib/graph';
+import type { Edge, PathStep } from '@/lib/graph';
+import { textFragmentUrl, type Level, type Levels } from '@/lib/learn';
 import { cn } from '@/lib/utils';
 
 export interface ConceptPanelProps {
   id: string;
   target: string;
-  known: ReadonlySet<string>;
+  steps: PathStep[];
+  levels: Levels;
   knownAll: ReadonlySet<string>;
   onSelect: (id: string) => void;
-  onToggleKnown: (id: string) => void;
+  readOnly?: boolean;
 }
 
-export function ConceptPanel({ id, target, known, knownAll, onSelect, onToggleKnown }: ConceptPanelProps) {
+export function ConceptPanel({ id, target, steps, levels, knownAll, onSelect, readOnly }: ConceptPanelProps) {
   const n = node(id);
   if (!n) return null;
   const isTarget = id === target;
-  const isKnown = known.has(id);
-  const impliedBy = !isKnown && knownAll.has(id) ? [...known].find(k => graph.ancestors[k]?.includes(id)) : undefined;
+  const level = (levels[id] ?? 0) as Level;
+  const knownSet = new Set(Object.entries(levels).filter(([, l]) => l >= 2).map(([k]) => k));
+  const impliedBy = level < 2 && knownAll.has(id) ? [...knownSet].find(k => graph.ancestors[k]?.includes(id)) : undefined;
+  const inPath = new Set(steps.map(s => s.id));
+  const needs = edgesTo(id, 'requires').filter(e => inPath.has(e.from) && e.why);
   const prereqs = edgesFrom(id, 'requires');
   const unlocks = edgesTo(id, 'requires');
   const skills = edgesFrom(id, 'implements').map(e => e.to);
@@ -36,14 +42,14 @@ export function ConceptPanel({ id, target, known, knownAll, onSelect, onToggleKn
   const stateOf = (x: string): 'known' | 'missing' => (knownAll.has(x) ? 'known' : 'missing');
 
   return (
-    <div className="flex flex-col gap-6 p-6 sm:p-7" key={id}>
+    <div className="flex flex-col gap-7 p-6 sm:p-7" key={id}>
       <div>
         <p className="flex flex-wrap items-center gap-3 text-sm text-ink-3">
           <span>{versionLabel(n)}</span>
           {isTarget && (
             <span className="inline-flex items-center gap-1.5 text-signal">
               <StateGlyph state="target" className="size-3.5" />
-              Target
+              Your summit
             </span>
           )}
         </p>
@@ -51,37 +57,37 @@ export function ConceptPanel({ id, target, known, knownAll, onSelect, onToggleKn
         <p className="mt-3 text-[1.0625rem] leading-relaxed text-ink-2">{n.summary}</p>
       </div>
 
+      {needs.length > 0 && (
+        <section aria-labelledby="why-here" className="rounded-xl border border-missing bg-missing-wash p-4">
+          <h3 id="why-here" className="font-sans text-sm font-semibold tracking-normal text-missing-ink">Why this path needs it</h3>
+          <ul className="mt-2 grid gap-2">
+            {needs.map(e => (
+              <li key={e.from} className="text-[0.9375rem] leading-snug text-ink">
+                <span className="font-semibold">For {nameOf(e.from)}: </span>{e.why}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <div className="grid gap-3">
         {n.doc && (
           <>
-            <a href={n.doc} target="_blank" rel="noopener" className={cn(buttonVariants({ size: 'lg' }), 'justify-between')}>
-              Open official doc
+            <Button variant="outline" size="lg" onClick={() => openDoc(id, n.doc!)} className="justify-between">
+              Read the official doc
               <ArrowUpRight aria-hidden="true" />
-            </a>
+            </Button>
             <p className="-mt-1 truncate font-mono text-xs text-ink-3">{shortUrl(n.doc)}</p>
           </>
         )}
-        {impliedBy ? (
-          <Button variant="outline" size="lg" disabled aria-pressed className="justify-start border-known bg-known-wash disabled:opacity-100">
-            <StateGlyph state="known" />
-            Known through {nameOf(impliedBy)}
-          </Button>
-        ) : (
-          <Button
-            variant="outline"
-            size="lg"
-            aria-pressed={isKnown}
-            onClick={() => onToggleKnown(id)}
-            className={cn('justify-start', isKnown && 'border-known bg-known-wash hover:bg-known-wash')}
-          >
-            <StateGlyph state={isKnown ? 'known' : 'missing'} />
-            {isKnown ? 'You know this' : 'I know this'}
-            <Kbd className="ml-auto">K</Kbd>
-          </Button>
-        )}
+        <div className="grid gap-2">
+          <p className="text-sm font-medium text-ink-2" id={`level-${id}`}>How well do you know it?</p>
+          <LevelPicker label={`How well do you know ${n.name}?`} value={level} onChange={l => changeLevel(id, l)} disabled={readOnly} />
+          {impliedBy && <p className="text-sm text-ink-3">Counted as known because you know {nameOf(impliedBy)}, which builds on it.</p>}
+        </div>
         {!isTarget && (
           <Link href={hrefOf(id)} className="justify-self-start text-sm text-signal underline decoration-signal-wash underline-offset-4 hover:decoration-signal">
-            Show the path to {n.name}
+            Make {n.name} the summit
           </Link>
         )}
       </div>
@@ -89,7 +95,7 @@ export function ConceptPanel({ id, target, known, knownAll, onSelect, onToggleKn
       <Section title="Before this">
         {prereqs.length ? (
           <ul className="border-t border-rule">
-            {prereqs.map(e => <Row key={e.to} other={e.to} edge={e} note={stateOf(e.to) === 'known' ? 'Known' : 'Missing'} state={stateOf(e.to)} onSelect={onSelect} />)}
+            {prereqs.map(e => <Row key={e.to} other={e.to} edge={e} note={stateOf(e.to) === 'known' ? 'Known' : 'Missing'} state={stateOf(e.to)} onSelect={onSelect} showWhy />)}
           </ul>
         ) : (
           <p className="text-sm text-ink-3">Nothing in the map yet. This is a starting point.</p>
@@ -97,7 +103,7 @@ export function ConceptPanel({ id, target, known, knownAll, onSelect, onToggleKn
       </Section>
 
       {unlocks.length > 0 && (
-        <Section title="Leads to">
+        <Section title="Unlocks">
           <ul className="border-t border-rule">
             {unlocks.map(e => <Row key={e.from} other={e.from} edge={e} state={stateOf(e.from)} onSelect={onSelect} />)}
           </ul>
@@ -107,12 +113,17 @@ export function ConceptPanel({ id, target, known, knownAll, onSelect, onToggleKn
       {skills.length > 0 && (
         <Section title="Universal skill">
           {skills.map(s => {
-            const goals = edgesFrom(s, 'part_of').map(e => nameOf(e.to));
+            const goals = edgesFrom(s, 'part_of').map(e => e.to);
             return (
               <div key={s}>
                 <p className="font-display text-[1.375rem] leading-tight font-semibold">{nameOf(s)}</p>
                 <p className="mt-1 text-sm text-ink-3">
-                  {goals.length ? `Part of ${goals.join(', ')}. ` : ''}The same idea exists in every language.
+                  The same idea exists in every language.{' '}
+                  {goals.map(g => (
+                    <Link key={g} href={`/goals/${g.split('/')[1]}`} className="text-ink underline decoration-rule-2 underline-offset-4 hover:decoration-signal">
+                      Part of {nameOf(g)}
+                    </Link>
+                  ))}
                 </p>
               </div>
             );
@@ -121,7 +132,7 @@ export function ConceptPanel({ id, target, known, knownAll, onSelect, onToggleKn
       )}
 
       {related.length > 0 && (
-        <Section title="Related">
+        <Section title="Often confused with">
           <ul className="border-t border-rule">
             {related.map(({ e, other }) => <Row key={other} other={other} edge={e} note={e.type} state={stateOf(other)} onSelect={onSelect} />)}
           </ul>
@@ -147,7 +158,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function Row({ other, edge, note, state, onSelect }: { other: string; edge: Edge; note?: string; state: 'known' | 'missing'; onSelect: (id: string) => void }) {
+function Row({ other, edge, note, state, onSelect, showWhy }: {
+  other: string; edge: Edge; note?: string; state: 'known' | 'missing'; onSelect: (id: string) => void; showWhy?: boolean;
+}) {
   return (
     <li className="border-b border-rule">
       <button
@@ -159,8 +172,9 @@ function Row({ other, edge, note, state, onSelect }: { other: string; edge: Edge
         <span className="group-hover:underline group-hover:decoration-signal group-hover:underline-offset-4">{nameOf(other)}</span>
         {note && <span className="ml-auto text-sm font-normal text-ink-3">{note}</span>}
       </button>
+      {showWhy && edge.why && <p className="-mt-1 pb-2 pl-7 text-sm leading-snug text-ink-2">{edge.why}</p>}
       {edge.evidence && (
-        <details className="group/ev pb-3 pl-7">
+        <details className="pb-3 pl-7">
           <summary className="inline-flex min-h-7 cursor-pointer list-none items-center gap-2 rounded text-sm text-ink-3 hover:text-ink [&::-webkit-details-marker]:hidden">
             <span className={cn(
               'inline-flex items-center gap-1.5 rounded-md border px-1.5 py-0.5 text-xs font-medium',
@@ -168,12 +182,20 @@ function Row({ other, edge, note, state, onSelect }: { other: string; edge: Edge
             )}>
               {edge.status === 'verified' ? 'Verified' : 'AI draft'}
             </span>
-            Why this order?
+            The source
           </summary>
           <blockquote className="mt-2 rounded-md border border-rule bg-paper-2 px-4 py-3 text-sm leading-relaxed text-ink-2 italic">
             “{edge.evidence.quote}”
-            <footer className="mt-2 font-mono text-xs not-italic">
-              <a href={edge.evidence.url} target="_blank" rel="noopener" className="text-ink-3 hover:text-signal">{shortUrl(edge.evidence.url)}</a>
+            <footer className="mt-2 not-italic">
+              <a
+                href={textFragmentUrl(edge.evidence.url, edge.evidence.quote)}
+                target="_blank"
+                rel="noopener"
+                className="inline-flex items-center gap-1 text-xs font-medium text-ink hover:text-signal"
+              >
+                Open it highlighted on {shortUrl(edge.evidence.url).split('/')[0]}
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              </a>
             </footer>
           </blockquote>
         </details>

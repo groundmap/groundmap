@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { PathFigure } from '@/components/path/path-figure';
 import { StateGlyph } from '@/components/path/state-glyph';
 import { SearchButton } from '@/components/search-button';
+import { ContinueLink } from '@/components/learn/progress';
 import { REPO } from '@/components/site-header';
 import { buttonVariants } from '@/components/ui/button';
 import { concepts, edgesTo, graph, hrefOf, nameOf, plural, shortUrl, skillsOf, stats, stepsBefore } from '@/lib/data';
@@ -31,9 +32,7 @@ export default function Home() {
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
               <SearchButton />
-              <Link href={hrefOf(HERO_TARGET)} className="text-[0.9375rem] font-medium text-ink underline decoration-rule-2 underline-offset-4 hover:decoration-signal">
-                Open the path to database/sql
-              </Link>
+              <ContinueLink fallbackId={HERO_TARGET} fallbackLabel="Open the path to database/sql" />
             </div>
           </div>
         </div>

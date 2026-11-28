@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 const STEPS = [
   { title: 'Pick a draft', text: 'Any row below marked AI draft. Each one says: learn A before B.' },
   { title: 'Read the quote in context', text: 'Open its evidence link on the official docs and read around it.' },
-  { title: 'Decide', text: 'Does a learner really need A first? If yes, mark it verified. If not, remove it or call it similar.' },
+  { title: 'Decide', text: 'Does a learner really need A first, and is the why line true? If yes, mark it verified. If not, fix it, remove it or call it similar.' },
   { title: 'Open a pull request', text: 'Edit the YAML on GitHub, sign off the commit, and CI checks the rest.' },
 ];
 
@@ -68,7 +68,7 @@ export default function ContributePage() {
               <tr className="border-b border-rule-2 text-sm text-ink-3">
                 <th scope="col" className="py-3 pr-4 font-medium">Learn first</th>
                 <th scope="col" className="py-3 pr-4 font-medium">Before</th>
-                <th scope="col" className="py-3 pr-4 font-medium">Evidence</th>
+                <th scope="col" className="py-3 pr-4 font-medium">Why, and the source</th>
                 <th scope="col" className="py-3 font-medium">Status</th>
               </tr>
             </thead>
@@ -78,6 +78,7 @@ export default function ContributePage() {
                   <td className="py-4 pr-4"><Link href={hrefOf(e.to)} className="font-medium hover:underline hover:decoration-signal">{nameOf(e.to)}</Link></td>
                   <td className="py-4 pr-4"><Link href={hrefOf(e.from)} className="font-medium hover:underline hover:decoration-signal">{nameOf(e.from)}</Link></td>
                   <td className="max-w-[52ch] py-4 pr-4 text-[0.9375rem] text-ink-2">
+                    {e.why && <p className="mb-1.5 text-ink">{e.why}</p>}
                     <p className="line-clamp-2 italic">“{e.evidence?.quote}”</p>
                     {e.evidence && (
                       <a href={e.evidence.url} className="mt-1 inline-block font-mono text-xs text-ink-3 hover:text-signal">{shortUrl(e.evidence.url)}</a>

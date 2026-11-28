@@ -1,6 +1,31 @@
 [
  {
   "mode": "build",
+  "scope": "app",
+  "shape": "app screen: the climb (map + route)",
+  "theme": "custom",
+  "axes": "light/grotesk-condensed/chromatic-magenta",
+  "hero": "none (app)",
+  "nav": "wordmark, explore, goals, contribute, search, theme",
+  "footer": "wordmark with licence line, product and project links",
+  "imagery": "the product drawn from real data",
+  "photos": [],
+  "entry": "concept page with next-step primary",
+  "fingerprint": "next step as the one primary, read-and-return with self-check, four knowledge levels",
+  "sections": [
+   "map",
+   "route",
+   "doc panel",
+   "calibration",
+   "goal board"
+  ],
+  "signature": "the climb: start here, read, return, check yourself, summit",
+  "waived": [],
+  "prompt": "make learners actually learn: guided climb, why it matters, retention, goal pages",
+  "date": "2026-11-28"
+ },
+ {
+  "mode": "build",
   "scope": "site",
   "shape": "custom: survey atlas sheets",
   "theme": "custom",
