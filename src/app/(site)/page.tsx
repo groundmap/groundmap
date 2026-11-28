@@ -6,7 +6,7 @@ import { SearchButton } from '@/components/search-button';
 import { ContinueLink } from '@/components/learn/progress';
 import { REPO } from '@/components/site-header';
 import { buttonVariants } from '@/components/ui/button';
-import { concepts, edgesTo, graph, hrefOf, nameOf, plural, shortUrl, skillsOf, stats, stepsBefore } from '@/lib/data';
+import { concepts, edgesTo, graph, hrefOf, nameOf, plural, shortUrl, skillHref, skillsOf, stats, stepsBefore, surveyedTechs, techOf, technologies } from '@/lib/data';
 import { cn } from '@/lib/utils';
 
 const HERO_TARGET = 'go/database-sql';
@@ -73,7 +73,7 @@ export default function Home() {
             <PathFigure target={EVIDENCE_EDGE.from} pad={56} vertical className="mx-auto max-w-sm" />
             <div>
               <p className="text-[0.9375rem] text-ink-3">
-                Why {nameOf(EVIDENCE_EDGE.to)} comes before {nameOf(EVIDENCE_EDGE.from)}, in the Go team’s words:
+                Why {nameOf(EVIDENCE_EDGE.to)} comes before {nameOf(EVIDENCE_EDGE.from)}, in the official {techOf(EVIDENCE_EDGE.from)?.name} docs:
               </p>
               <blockquote className="mt-4 font-display text-[clamp(1.75rem,1.2rem+1.6vw,2.75rem)] leading-[1.08] font-medium text-ink">
                 “{EVIDENCE_EDGE.evidence!.quote}”
@@ -128,23 +128,24 @@ export default function Home() {
         <div className={cn(wrap, 'py-24 lg:py-32')}>
           <h2 id="matrix-title" className="text-(length:--text-section) leading-(--text-section--line-height)">One skill, every language</h2>
           <p className="mt-5 max-w-[48ch] text-lead text-ink-2">
-            Each universal skill is defined once and linked to its form in every language. Go is surveyed first; Python and Node.js are next.
+            Each universal skill is defined once and linked to its form in every technology. Surveyed so far: {surveyedTechs()}. Any documented technology can join through the same open format.
           </p>
           <div className="mt-12">
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-rule-2 text-sm text-ink-3">
                   <th scope="col" className="w-[36%] py-3 pr-4 font-medium">Universal skill</th>
-                  <th scope="col" className="py-3 font-medium">Its form in Go</th>
+                  {technologies.map(t => <th key={t.id} scope="col" className="py-3 font-medium">In {t.name}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {MATRIX_SKILLS.map(s => (
                   <tr key={s} className="border-b border-rule align-top">
-                    <th scope="row" className="py-5 pr-4 font-display text-[1.375rem] leading-tight font-semibold">{nameOf(s)}</th>
-                    <td className="py-5">
+                    <th scope="row" className="py-5 pr-4 font-display text-[1.375rem] leading-tight font-semibold"><Link href={skillHref(s)} className="hover:underline hover:decoration-signal hover:underline-offset-4">{nameOf(s)}</Link></th>
+                    {technologies.map(t => (
+                    <td key={t.id} className="py-5">
                       <ul className="flex flex-wrap gap-2">
-                        {edgesTo(s, 'implements').map(e => (
+                        {edgesTo(s, 'implements').filter(e => techOf(e.from)?.id === t.id).map(e => (
                           <li key={e.from}>
                             <Link href={hrefOf(e.from)} className="inline-flex rounded-md border border-rule-2 bg-paper px-2.5 py-1 text-[0.9375rem] hover:border-ink-3 active:bg-paper-3">
                               {nameOf(e.from)}
@@ -153,6 +154,7 @@ export default function Home() {
                         ))}
                       </ul>
                     </td>
+                    ))}
                   </tr>
                 ))}
               </tbody>
@@ -180,7 +182,7 @@ export default function Home() {
           <div className="flex justify-between gap-6"><dt className="text-ink-3">Code</dt><dd>AGPL-3.0</dd></div>
           <div className="flex justify-between gap-6"><dt className="text-ink-3">Graph data</dt><dd>CC BY-SA 4.0</dd></div>
           <div className="flex justify-between gap-6"><dt className="text-ink-3">Concepts so far</dt><dd className="num">{concepts.length}</dd></div>
-          <div className="flex justify-between gap-6"><dt className="text-ink-3">Next languages</dt><dd>Python, Node.js</dd></div>
+          <div className="flex justify-between gap-6"><dt className="text-ink-3">Technologies surveyed</dt><dd>{surveyedTechs()}</dd></div>
         </dl>
       </section>
     </>

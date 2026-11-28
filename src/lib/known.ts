@@ -45,6 +45,7 @@ function subscribe(l: () => void) {
   const onStorage = (e: StorageEvent) => {
     if (e.key === LEVELS_KEY) levelsCache = null;
     if (e.key === RECENT_KEY) recentCache = null;
+    if (e.key === 'groundmap:stack') stackCache = null;
     l();
   };
   window.addEventListener('storage', onStorage);
@@ -126,4 +127,28 @@ export function takeReading(minAwayMs = 6000): string | null {
     sessionStorage.removeItem(READING_KEY);
     return v.id;
   } catch { return null; }
+}
+
+// ---------- Your stack: the technologies you work with, ranked first everywhere ----------
+const STACK_KEY = 'groundmap:stack';
+const EMPTY_STACK: readonly string[] = [];
+let stackCache: readonly string[] | null = null;
+
+function readStack(): readonly string[] {
+  if (stackCache) return stackCache;
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(STACK_KEY) ?? '[]');
+    stackCache = Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+  } catch { stackCache = []; }
+  return stackCache;
+}
+
+export function useStack(): readonly string[] {
+  return useSyncExternalStore(subscribe, readStack, () => EMPTY_STACK);
+}
+
+export function setStack(techIds: string[]) {
+  stackCache = [...new Set(techIds)];
+  save(STACK_KEY, stackCache);
+  emit();
 }

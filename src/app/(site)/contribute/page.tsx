@@ -60,6 +60,21 @@ export default function ContributePage() {
         ))}
       </ol>
 
+      <section id="add-a-technology" aria-labelledby="add-tech-title" className="mt-24 grid gap-6 border-t border-rule pt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <h2 id="add-tech-title" className="text-title leading-(--text-title--line-height)">Add a technology</h2>
+        <div className="grid gap-3 text-[0.9375rem] text-ink-2">
+          <p>Any technology with official documentation can join the map: a language, a framework, a database, a cloud service. The format is the same for all of them.</p>
+          <ol className="grid list-decimal gap-1 pl-5">
+            <li>Describe the doc source in <code className="font-mono text-sm">sources/</code>: where it lives and its license.</li>
+            <li>Add the technology and its concepts as YAML in <code className="font-mono text-sm">data/</code>, each linked to its official section.</li>
+            <li>Link each concept to the universal skills it implements, so learners from other stacks find it.</li>
+          </ol>
+          <p>
+            <a href={`${REPO}/issues/new?template=add-source.yml`} className="font-medium text-ink underline decoration-rule-2 underline-offset-4 hover:decoration-signal">Propose a technology</a>
+          </p>
+        </div>
+      </section>
+
       <section aria-labelledby="queue-title" className="mt-24">
         <h2 id="queue-title" className="text-title leading-(--text-title--line-height)">The review queue</h2>
         <div className="mt-6 overflow-x-auto">

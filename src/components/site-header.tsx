@@ -12,7 +12,7 @@ export const REPO = 'https://github.com/groundmap/groundmap';
 
 const LINKS = [
   { href: '/explore', label: 'Explore' },
-  { href: '/goals/backend', label: 'Goals' },
+  { href: '/goals', label: 'Goals' },
   { href: '/contribute', label: 'Contribute' },
 ];
 

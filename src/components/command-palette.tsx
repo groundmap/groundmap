@@ -6,7 +6,8 @@ import { BookOpen, Compass, HandHelping } from 'lucide-react';
 import {
   Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator,
 } from '@/components/ui/command';
-import { concepts, hrefOf, nameOf, skillsOf, stepsBefore, plural } from '@/lib/data';
+import { concepts, hrefOf, nameOf, plural, skillHref, skills, skillsOf, stepsBefore, techHref, techOf, technologies } from '@/lib/data';
+import { useStack } from '@/lib/known';
 
 const Ctx = createContext<{ open: () => void }>({ open: () => {} });
 export const useCommandPalette = () => useContext(Ctx);
@@ -29,14 +30,17 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
     return () => document.removeEventListener('keydown', onKey);
   }, []);
 
+  const stack = useStack();
   const groups = useMemo(() => {
     const m = new Map<string, typeof concepts>();
-    for (const c of concepts) {
+    // Your stack first, then everything else.
+    const ranked = [...concepts].sort((a, b) => Number(stack.includes(techOf(b.id)?.id ?? '')) - Number(stack.includes(techOf(a.id)?.id ?? '')));
+    for (const c of ranked) {
       const skill = skillsOf(c.id)[0]?.name ?? 'Language basics';
       m.set(skill, [...(m.get(skill) ?? []), c]);
     }
     return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0]));
-  }, []);
+  }, [stack]);
 
   const go = (href: string) => { setOpen(false); router.push(href); };
 
@@ -65,12 +69,20 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
                   className="gap-3 py-2"
                 >
                   <span className="font-medium text-ink">{nameOf(c.id)}</span>
+                  <span className="shrink-0 text-xs text-ink-3">{techOf(c.id)?.name}</span>
                   <span className="truncate text-ink-3">{c.summary}</span>
                   <span className="num ml-auto shrink-0 text-xs text-ink-3">{plural(stepsBefore(c.id), 'step')} first</span>
                 </CommandItem>
               ))}
             </CommandGroup>
           ))}
+          <CommandSeparator />
+          <CommandGroup heading="Technologies">
+            {technologies.map(t => <CommandItem key={t.id} value={`technology ${t.name}`} onSelect={() => go(techHref(t.id))}>{t.name}</CommandItem>)}
+          </CommandGroup>
+          <CommandGroup heading="Universal skills">
+            {skills.map(s => <CommandItem key={s.id} value={`skill ${s.name}`} onSelect={() => go(skillHref(s.id))}>{s.name}</CommandItem>)}
+          </CommandGroup>
           <CommandSeparator />
           <CommandGroup heading="Pages">
             <CommandItem value="explore all concepts" onSelect={() => go('/explore')}><Compass />Explore every concept</CommandItem>

@@ -8,19 +8,29 @@ import { buttonVariants } from '@/components/ui/button';
 import { StateGlyph } from '@/components/path/state-glyph';
 import { YourLevel, usePathProgress } from '@/components/learn/progress';
 import { openDoc } from '@/components/learn/actions';
-import { graph, hrefOf, nameOf, node, plural, stepsBefore } from '@/lib/data';
+import { useQueryState } from 'nuqs';
+import { graph, hrefOf, listOf, nameOf, node, plural, slugOf, stepsBefore, techOf, technologies } from '@/lib/data';
 import { closureOf, useKnown } from '@/lib/known';
 import { cn } from '@/lib/utils';
 
 export interface GoalSection { skill: string; concepts: string[] }
 
-export function GoalBoard({ sections }: { sections: GoalSection[] }) {
+export function GoalBoard({ sections: allSections }: { sections: GoalSection[] }) {
   const known = useKnown();
+  const [stack, setStack] = useQueryState('stack');
+  const techsHere = technologies.filter(t => allSections.some(s => s.concepts.some(c => techOf(c)?.id === t.id)));
+  const sections = useMemo(
+    () => allSections
+      .map(s => ({ ...s, concepts: s.concepts.filter(c => !stack || slugOf(techOf(c)?.id ?? '') === stack) }))
+      .filter(s => s.concepts.length),
+    [allSections, stack],
+  );
   const all = useMemo(() => {
     const ids = new Set<string>();
     for (const s of sections) for (const c of s.concepts) { ids.add(c); graph.ancestors[c]?.forEach(a => ids.add(a)); }
     return [...ids].sort((a, b) => graph.order[a] - graph.order[b]);
   }, [sections]);
+  const techNames = listOf([...new Set(sections.flatMap(s => s.concepts.map(c => techOf(c)?.name ?? '')))].filter(Boolean));
   const knownAll = useMemo(() => closureOf(known), [known]);
   const knownCount = all.filter(id => knownAll.has(id)).length;
   // The next concept: earliest in learning order that you don't know and whose prerequisites you do.
@@ -28,6 +38,17 @@ export function GoalBoard({ sections }: { sections: GoalSection[] }) {
 
   return (
     <>
+      {techsHere.length > 1 && (
+        <div className="mt-8 flex flex-wrap items-center gap-2" role="group" aria-label="Stack">
+          <span className="text-sm text-ink-3">Stack</span>
+          {[{ id: '', name: 'All' }, ...techsHere].map(t => (
+            <button key={t.id || 'all'} type="button" aria-pressed={(stack ?? '') === (t.id ? slugOf(t.id) : '')} onClick={() => setStack(t.id ? slugOf(t.id) : null)}
+              className="h-9 rounded-lg border border-rule-2 px-3 text-sm font-medium text-ink-2 hover:border-ink-3 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper">
+              {t.name}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="mt-10 grid gap-8 rounded-xl border border-rule bg-paper p-6 sm:p-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center">
         <div>
           <p className="num font-display text-[3.25rem] leading-none font-semibold">
@@ -55,7 +76,7 @@ export function GoalBoard({ sections }: { sections: GoalSection[] }) {
           </div>
         ) : (
           <p className="font-display text-[1.75rem] leading-tight font-semibold lg:border-l lg:border-rule lg:pl-8">
-            You can explain every concept on this goal in Go.
+            You can explain every concept on this goal in {techNames}.
           </p>
         )}
       </div>

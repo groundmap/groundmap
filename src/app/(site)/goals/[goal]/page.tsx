@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 import { GoalBoard, type GoalSection } from '@/components/learn/goal-board';
 import { edgesTo, graph, node, plural } from '@/lib/data';
 
@@ -34,10 +35,12 @@ export default async function GoalPage({ params }: { params: Promise<Params> }) 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
         <h1 className="max-w-[14ch] text-(length:--text-section) leading-(--text-section--line-height)">{g.name}</h1>
         <p className="max-w-[44ch] text-lead text-ink-2">
-          {g.summary} {plural(sections.length, 'universal skill')}, surveyed in Go first.
+          {g.summary} {plural(sections.length, 'universal skill')}, grounded in the docs of each technology that implements them.
         </p>
       </div>
-      <GoalBoard sections={sections} />
+      <Suspense fallback={<div className="mt-10 h-56 animate-pulse rounded-xl bg-paper-2" aria-busy="true" />}>
+        <GoalBoard sections={sections} />
+      </Suspense>
     </div>
   );
 }

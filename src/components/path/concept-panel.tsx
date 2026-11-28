@@ -8,7 +8,7 @@ import { LevelPicker } from '@/components/learn/level-picker';
 import { changeLevel, openDoc } from '@/components/learn/actions';
 import { StateGlyph } from '@/components/path/state-glyph';
 import { REPO } from '@/components/site-header';
-import { edgesFrom, edgesTo, graph, hrefOf, nameOf, node, shortUrl, versionLabel } from '@/lib/data';
+import { edgesFrom, edgesTo, graph, hrefOf, implementationsOf, nameOf, node, shortUrl, skillHref, techHref, techOf, versionLabel } from '@/lib/data';
 import type { Edge, PathStep } from '@/lib/graph';
 import { textFragmentUrl, type Level, type Levels } from '@/lib/learn';
 import { cn } from '@/lib/utils';
@@ -45,7 +45,7 @@ export function ConceptPanel({ id, target, steps, levels, knownAll, onSelect, re
     <div className="flex flex-col gap-7 p-6 sm:p-7" key={id}>
       <div>
         <p className="flex flex-wrap items-center gap-3 text-sm text-ink-3">
-          <span>{versionLabel(n)}</span>
+          {techOf(id) ? <Link href={techHref(techOf(id)!.id)} className="underline decoration-rule-2 underline-offset-4 hover:text-ink hover:decoration-signal">{versionLabel(n)}</Link> : <span>{versionLabel(n)}</span>}
           {isTarget && (
             <span className="inline-flex items-center gap-1.5 text-signal">
               <StateGlyph state="target" className="size-3.5" />
@@ -116,7 +116,12 @@ export function ConceptPanel({ id, target, steps, levels, knownAll, onSelect, re
             const goals = edgesFrom(s, 'part_of').map(e => e.to);
             return (
               <div key={s}>
-                <p className="font-display text-[1.375rem] leading-tight font-semibold">{nameOf(s)}</p>
+                <Link href={skillHref(s)} className="font-display text-[1.375rem] leading-tight font-semibold hover:underline hover:decoration-signal hover:underline-offset-4">{nameOf(s)}</Link>
+                {implementationsOf(s).filter(g => g.tech.id !== techOf(id)?.id).map(g => (
+                  <p key={g.tech.id} className="mt-1 text-sm text-ink-2">
+                    In {g.tech.name}: {g.concepts.map((c, i) => <span key={c.id}>{i > 0 && ', '}<Link href={hrefOf(c.id)} className="font-medium text-ink underline decoration-rule-2 underline-offset-4 hover:decoration-signal">{c.name}</Link></span>)}
+                  </p>
+                ))}
                 <p className="mt-1 text-sm text-ink-3">
                   The same idea exists in every language.{' '}
                   {goals.map(g => (

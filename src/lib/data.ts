@@ -51,3 +51,28 @@ export const stats = (() => {
     pages: pages.size,
   };
 })();
+
+// ---------- Technologies, universal skills and goals: first-class, never hard-coded ----------
+export const technologies = graph.nodes.filter(n => n.type === 'technology');
+export const goals = graph.nodes.filter(n => n.type === 'goal');
+
+/** "tech/go" -> "go"; concept ids share the slug as their prefix ("go/channels"). */
+export const slugOf = (id: string) => id.split('/')[1] ?? id;
+export const techHref = (techId: string) => `/${slugOf(techId)}`;
+export const skillHref = (skillId: string) => `/skills/${slugOf(skillId)}`;
+export const goalHref = (goalId: string) => `/goals/${slugOf(goalId)}`;
+
+export const conceptsOf = (techId: string) => concepts.filter(c => techOf(c.id)?.id === techId);
+export const goalsOf = (skillId: string) => edgesFrom(skillId, 'part_of').map(e => e.to).filter(id => byId.get(id)?.type === 'goal');
+
+/** A skill's concepts, per technology, in the order technologies appear in the data. */
+export function implementationsOf(skillId: string): { tech: GraphNode; concepts: GraphNode[] }[] {
+  const impl = edgesTo(skillId, 'implements').map(e => byId.get(e.from)!).filter(Boolean);
+  return technologies
+    .map(tech => ({ tech, concepts: impl.filter(c => techOf(c.id)?.id === tech.id) }))
+    .filter(g => g.concepts.length);
+}
+
+/** "Go", "Go and Python", "Go, Python and Rust". */
+export const listOf = (names: string[]) => new Intl.ListFormat('en', { style: 'long', type: 'conjunction' }).format(names);
+export const surveyedTechs = () => listOf(technologies.filter(t => conceptsOf(t.id).length).map(t => t.name));

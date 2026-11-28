@@ -16,7 +16,7 @@ import { Calibration } from '@/components/learn/calibration';
 import { changeLevel, openDoc, toggleKnownWithUndo } from '@/components/learn/actions';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { checkQuestion } from '@/components/learn/return-prompt';
-import { edgesTo, graph, hrefOf, nameOf, node, shortUrl } from '@/lib/data';
+import { edgesTo, goalHref, goalsOf, graph, hrefOf, nameOf, node, shortUrl, skillsOf } from '@/lib/data';
 import { path } from '@/lib/graph';
 import { decodeKnown, encodeKnown, KNOWN_AT, type Level } from '@/lib/learn';
 import { closureOf, recordVisit, useKnown, useLevels } from '@/lib/known';
@@ -63,6 +63,7 @@ export function ConceptView({ target }: { target: string }) {
     : 'climbing';
   const next = stage === 'climbing' && start ? node(start.id) : undefined;
   const nextLevel = next ? (levels[next.id] ?? 0) : 0;
+  const goalOfTarget = skillsOf(target).flatMap(s => goalsOf(s.id))[0];
   const nextSummit = summits.find(id => (graph.ancestors[id] ?? []).every(a => a === target || knownAll.has(a))) ?? summits[0];
   const title = {
     shared: `Shared progress: ${knownCount} of ${before.length} known before ${targetNode.name}`,
@@ -167,7 +168,7 @@ export function ConceptView({ target }: { target: string }) {
             {stage === 'reached' && (nextSummit ? (
               <Link href={hrefOf(nextSummit)} className={buttonVariants({ size: 'lg' })}>Climb to {nameOf(nextSummit)}</Link>
             ) : (
-              <Link href="/goals/backend" className={buttonVariants({ size: 'lg' })}>Back to your goal</Link>
+              <Link href={goalOfTarget ? goalHref(goalOfTarget) : '/goals'} className={buttonVariants({ size: 'lg' })}>{goalOfTarget ? `Back to ${nameOf(goalOfTarget)}` : 'Pick your next goal'}</Link>
             ))}
             {stage === 'shared' && <Button variant="outline" onClick={() => setShared(null)}>Compare with mine</Button>}
             {(stage === 'ready' || stage === 'foundation') && targetNode.doc && (
