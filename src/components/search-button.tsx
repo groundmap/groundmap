@@ -1,8 +1,7 @@
 'use client';
 import { Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Kbd } from '@/components/ui/kbd';
-import { useCommandPalette } from '@/components/command-palette';
+import { SearchShortcut, useCommandPalette } from '@/components/command-palette';
 import { cn } from '@/lib/utils';
 
 /** Opens the search over every doc set and concept. Primary on the landing page, outline elsewhere. */
@@ -12,7 +11,7 @@ export function SearchButton({ label = 'Search docs and concepts', variant = 'de
     <Button size="lg" variant={variant} onClick={open} className={cn('pr-3', className)}>
       <Search aria-hidden="true" />
       {label}
-      <Kbd className={cn('ml-1.5', variant === 'default' && 'border-paper/25 bg-transparent text-paper/75')}>/</Kbd>
+      <SearchShortcut className="ml-1.5 hidden sm:inline-flex" keyClassName={variant === 'default' ? 'border-paper/25! bg-transparent! text-paper/75!' : undefined} />
     </Button>
   );
 }

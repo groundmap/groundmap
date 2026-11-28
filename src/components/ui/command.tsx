@@ -11,10 +11,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import {
-  InputGroup,
-  InputGroupAddon,
-} from "@/components/ui/input-group"
 import { SearchIcon, CheckIcon } from "lucide-react"
 
 function Command({
@@ -25,7 +21,7 @@ function Command({
     <CommandPrimitive
       data-slot="command"
       className={cn(
-        "flex size-full flex-col overflow-hidden rounded-xl! bg-popover p-1 text-popover-foreground",
+        "flex min-h-0 size-full flex-col overflow-hidden rounded-xl! bg-popover p-1 text-popover-foreground",
         className
       )}
       {...props}
@@ -55,7 +51,8 @@ function CommandDialog({
       </DialogHeader>
       <DialogContent
         className={cn(
-          "top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0",
+          // Anchored near the top and never taller than the window, so the list scrolls inside it and the footer stays in view.
+          "top-[max(1rem,10dvh)] translate-y-0 flex! max-h-[calc(100dvh-2*max(1rem,10dvh))] flex-col overflow-hidden rounded-xl! p-0",
           className
         )}
         showCloseButton={showCloseButton}
@@ -66,25 +63,24 @@ function CommandDialog({
   )
 }
 
+// One flat row: the icon, the field and an optional hint share the list's left edge (px-4 here, px-2 + px-2 on items).
 function CommandInput({
   className,
+  trailing,
   ...props
-}: React.ComponentProps<typeof CommandPrimitive.Input>) {
+}: React.ComponentProps<typeof CommandPrimitive.Input> & { trailing?: React.ReactNode }) {
   return (
-    <div data-slot="command-input-wrapper" className="p-1 pb-0">
-      <InputGroup className="h-12! rounded-lg! border-transparent bg-transparent shadow-none! *:data-[slot=input-group-addon]:pl-3!">
-        <CommandPrimitive.Input
-          data-slot="command-input"
-          className={cn(
-            "w-full text-base outline-hidden disabled:cursor-not-allowed disabled:opacity-55",
-            className
-          )}
-          {...props}
-        />
-        <InputGroupAddon>
-          <SearchIcon className="size-4 shrink-0 opacity-50" />
-        </InputGroupAddon>
-      </InputGroup>
+    <div data-slot="command-input-wrapper" className="flex h-14 items-center gap-3 border-b border-rule px-4">
+      <SearchIcon className="size-[1.125rem] shrink-0 text-ink-3" aria-hidden="true" />
+      <CommandPrimitive.Input
+        data-slot="command-input"
+        className={cn(
+          "h-full min-w-0 flex-1 bg-transparent text-[1.0625rem] text-ink outline-hidden placeholder:text-ink-3 disabled:cursor-not-allowed disabled:opacity-55",
+          className
+        )}
+        {...props}
+      />
+      {trailing}
     </div>
   )
 }

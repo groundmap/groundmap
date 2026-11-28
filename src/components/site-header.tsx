@@ -5,9 +5,8 @@ import { usePathname } from 'next/navigation';
 import { Menu, Search } from 'lucide-react';
 import { Logo } from '@/components/brand/logo';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { useCommandPalette } from '@/components/command-palette';
+import { SearchShortcut, useCommandPalette } from '@/components/command-palette';
 import { Button } from '@/components/ui/button';
-import { Kbd } from '@/components/ui/kbd';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { slugOf, technologies } from '@/lib/data';
 import { cn, REPO } from '@/lib/utils';
@@ -50,7 +49,7 @@ export function SiteHeader({ className }: { className?: string }) {
         >
           <Search className="size-4 shrink-0" aria-hidden="true" />
           <span className="hidden truncate sm:inline">Search</span>
-          <Kbd className="ml-auto hidden sm:inline-flex">/</Kbd>
+          <SearchShortcut className="ml-auto hidden sm:inline-flex" />
         </button>
         <ThemeToggle />
         <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open the menu" aria-expanded={menu} onClick={() => setMenu(true)}>
