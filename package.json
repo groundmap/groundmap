@@ -4,7 +4,7 @@
   "description": "A verified map of programming knowledge: every concept linked to what you need first and to its official doc.",
   "scripts": {
     "graph": "node --experimental-strip-types --no-warnings scripts/build-graph.ts",
-    "check": "node --experimental-strip-types --no-warnings scripts/build-graph.ts --check && tsc --noEmit",
+    "check": "npm run graph && tsc --noEmit",
     "check:evidence": "node --experimental-strip-types --no-warnings scripts/check-evidence.ts",
     "test": "node --experimental-strip-types --no-warnings --test \"test/**/*.test.ts\"",
     "predev": "npm run graph",

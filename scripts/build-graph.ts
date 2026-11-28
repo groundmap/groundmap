@@ -1,6 +1,5 @@
 // Loads data/**/*.yaml, validates the graph, and writes the published graph with its closure table.
-// Usage: npm run graph            (validate + write src/generated/graph.json)
-//        npm run graph -- --check (validate only)
+// Usage: npm run graph   (validate, then write src/generated/graph.json)
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -26,8 +25,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const g = build(raw);
   const verified = g.edges.filter(e => e.status === 'verified').length;
   console.log(`✓ ${g.nodes.length} nodes, ${g.edges.length} edges (${verified} verified), no cycles`);
-  if (!process.argv.includes('--check')) {
-    mkdirSync('src/generated', { recursive: true });
-    writeFileSync('src/generated/graph.json', JSON.stringify(g));
-  }
+  mkdirSync('src/generated', { recursive: true });
+  writeFileSync('src/generated/graph.json', JSON.stringify(g));
 }
